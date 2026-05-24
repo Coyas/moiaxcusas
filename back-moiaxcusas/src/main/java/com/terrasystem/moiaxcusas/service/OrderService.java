@@ -1,0 +1,117 @@
+package com.terrasystem.moiaxcusas.service;
+
+import com.terrasystem.moiaxcusas.dto.order.*;
+import com.terrasystem.moiaxcusas.entity.*;
+import com.terrasystem.moiaxcusas.entity.enums.*;
+import com.terrasystem.moiaxcusas.exception.*;
+import com.terrasystem.moiaxcusas.repository.*;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.*;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class OrderService {
+
+    private final OrderRepository orderRepository;
+    private final ProductRepository productRepository;
+    private final AddressRepository addressRepository;
+    private final UserRepository userRepository;
+    private final PaymentRepository paymentRepository;
+
+    @Transactional(readOnly = true)
+    public Page<OrderResponse> findByUser(UUID userId, Pageable pageable) {
+        return orderRepository.findByUserId(userId, pageable).map(this::toResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<OrderResponse> findAll(Pageable pageable) {
+        return orderRepository.findAll(pageable).map(this::toResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public OrderResponse findById(UUID id) {
+        return toResponse(getOrder(id));
+    }
+
+    @Transactional
+    public OrderResponse create(UUID userId, CreateOrderRequest req) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        Address address = addressRepository.findById(req.addressId())
+                .orElseThrow(() -> new ResourceNotFoundException("Address not found"));
+
+        Order order = new Order();
+        order.setUser(user);
+        order.setAddress(address);
+        order.setStatus(OrderStatus.PENDING);
+
+        List<OrderItem> items = new ArrayList<>();
+        BigDecimal total = BigDecimal.ZERO;
+
+        for (OrderItemRequest itemReq : req.items()) {
+            Product product = productRepository.findById(itemReq.productId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Product not found: " + itemReq.productId()));
+            if (product.getStock() < itemReq.quantity()) {
+                throw new BusinessException("Insufficient stock for: " + product.getName());
+            }
+            product.setStock(product.getStock() - itemReq.quantity());
+            productRepository.save(product);
+
+            OrderItem item = new OrderItem();
+            item.setOrder(order);
+            item.setProduct(product);
+            item.setQuantity(itemReq.quantity());
+            item.setUnitPrice(product.getPrice());
+            items.add(item);
+
+            total = total.add(product.getPrice().multiply(BigDecimal.valueOf(itemReq.quantity())));
+        }
+
+        order.setTotal(total);
+        order.setItems(items);
+        Order saved = orderRepository.save(order);
+
+        Payment payment = new Payment();
+        payment.setOrder(saved);
+        payment.setMethod(PaymentMethod.valueOf(req.paymentMethod().toUpperCase()));
+        payment.setAmount(total);
+        payment.setStatus(PaymentStatus.PENDING);
+        Payment savedPayment = paymentRepository.save(payment);
+
+        saved.setPayment(savedPayment);
+        return toResponse(saved);
+    }
+
+    @Transactional
+    public OrderResponse updateStatus(UUID id, String status) {
+        Order order = getOrder(id);
+        order.setStatus(OrderStatus.valueOf(status.toUpperCase()));
+        return toResponse(orderRepository.save(order));
+    }
+
+    private Order getOrder(UUID id) {
+        return orderRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
+    }
+
+    private OrderResponse toResponse(Order o) {
+        List<OrderItemResponse> items = o.getItems() != null
+                ? o.getItems().stream().map(i -> new OrderItemResponse(
+                    i.getProduct().getId(),
+                    i.getProduct().getName(),
+                    i.getQuantity(),
+                    i.getUnitPrice())).toList()
+                : List.of();
+        String paymentStatus = o.getPayment() != null ? o.getPayment().getStatus().name() : null;
+        return new OrderResponse(
+                o.getId(), o.getStatus().name(), o.getTotal(),
+                o.getAddress() != null ? o.getAddress().getId() : null,
+                items, paymentStatus, o.getCreatedAt());
+    }
+}
