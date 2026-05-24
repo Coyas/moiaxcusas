@@ -1,0 +1,55 @@
+package com.terrasystem.moiaxcusas.controller;
+
+import com.terrasystem.moiaxcusas.dto.order.*;
+import com.terrasystem.moiaxcusas.service.*;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.*;
+import org.springframework.http.*;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.*;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api")
+@RequiredArgsConstructor
+public class OrderController {
+
+    private final OrderService orderService;
+    private final UserService userService;
+
+    @GetMapping("/orders")
+    public ResponseEntity<Page<OrderResponse>> myOrders(
+            @AuthenticationPrincipal UserDetails userDetails, Pageable pageable) {
+        UUID userId = userService.findByEmail(userDetails.getUsername()).id();
+        return ResponseEntity.ok(orderService.findByUser(userId, pageable));
+    }
+
+    @GetMapping("/admin/orders")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Page<OrderResponse>> allOrders(Pageable pageable) {
+        return ResponseEntity.ok(orderService.findAll(pageable));
+    }
+
+    @GetMapping("/orders/{id}")
+    public ResponseEntity<OrderResponse> findById(@PathVariable UUID id) {
+        return ResponseEntity.ok(orderService.findById(id));
+    }
+
+    @PostMapping("/orders")
+    public ResponseEntity<OrderResponse> create(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @Valid @RequestBody CreateOrderRequest req) {
+        UUID userId = userService.findByEmail(userDetails.getUsername()).id();
+        return ResponseEntity.status(HttpStatus.CREATED).body(orderService.create(userId, req));
+    }
+
+    @PutMapping("/orders/{id}/status")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<OrderResponse> updateStatus(
+            @PathVariable UUID id, @RequestParam String status) {
+        return ResponseEntity.ok(orderService.updateStatus(id, status));
+    }
+}
