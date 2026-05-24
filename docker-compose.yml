@@ -1,0 +1,80 @@
+services:
+  db:
+    image: postgres:16
+    container_name: moiaxcusas-db
+    environment:
+      POSTGRES_DB: moiaxcusas
+      POSTGRES_USER: moiaxcusas
+      POSTGRES_PASSWORD: moiaxcusas
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - moiaxcusas-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U moiaxcusas"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./back-moiaxcusas
+    container_name: moiaxcusas-backend
+    ports:
+      - "8090:8090"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/moiaxcusas
+      SPRING_DATASOURCE_USERNAME: moiaxcusas
+      SPRING_DATASOURCE_PASSWORD: moiaxcusas
+      SERVER_PORT: 8090
+      APP_UPLOAD_DIR: /app/uploads
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - moiaxcusas-net
+
+  frontend:
+    build:
+      context: ./clientfrontweb
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8090
+    container_name: moiaxcusas-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      API_URL: http://backend:8090
+      NEXT_PUBLIC_API_URL: http://localhost:8090
+    depends_on:
+      - backend
+    networks:
+      - moiaxcusas-net
+
+  admin:
+    build:
+      context: ./adminfrontweb
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8090
+    container_name: moiaxcusas-admin
+    ports:
+      - "3001:3001"
+    environment:
+      API_URL: http://backend:8090
+      NEXT_PUBLIC_API_URL: http://localhost:8090
+      PORT: 3001
+    depends_on:
+      - backend
+    networks:
+      - moiaxcusas-net
+
+volumes:
+  postgres_data:
+  uploads_data:
+
+networks:
+  moiaxcusas-net:
+    driver: bridge

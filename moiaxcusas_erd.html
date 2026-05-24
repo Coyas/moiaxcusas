@@ -1,0 +1,145 @@
+
+<style>
+#erd svg { width: 100%; height: auto; }
+#erd svg.erDiagram .divider path { stroke-opacity: 0.5; }
+#erd svg.erDiagram .row-rect-odd path,
+#erd svg.erDiagram .row-rect-odd rect,
+#erd svg.erDiagram .row-rect-even path,
+#erd svg.erDiagram .row-rect-even rect { stroke: none !important; }
+</style>
+<div id="erd" style="padding: 1rem 0;"></div>
+<script type="module">
+import mermaid from 'https://esm.sh/mermaid@11/dist/mermaid.esm.min.mjs';
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+await document.fonts.ready;
+mermaid.initialize({
+  startOnLoad: false,
+  theme: 'base',
+  fontFamily: '"Anthropic Sans", sans-serif',
+  themeVariables: {
+    darkMode: dark,
+    fontSize: '13px',
+    fontFamily: '"Anthropic Sans", sans-serif',
+    lineColor: dark ? '#9c9a92' : '#73726c',
+    textColor: dark ? '#c2c0b6' : '#3d3d3a',
+    primaryColor: dark ? '#3C3489' : '#EEEDFE',
+    primaryTextColor: dark ? '#CECBF6' : '#3C3489',
+    primaryBorderColor: dark ? '#7F77DD' : '#534AB7',
+    secondaryColor: dark ? '#085041' : '#E1F5EE',
+    tertiaryColor: dark ? '#444441' : '#F1EFE8',
+  },
+});
+
+const diagram = `erDiagram
+  USERS {
+    uuid id PK
+    string name
+    string email
+    string password_hash
+    string phone
+    string role
+    timestamp created_at
+  }
+  ADDRESSES {
+    uuid id PK
+    uuid user_id FK
+    string street
+    string city
+    string country
+    string zip_code
+    boolean is_default
+  }
+  CATEGORIES {
+    uuid id PK
+    string name
+    string slug
+    uuid parent_id FK
+  }
+  PRODUCTS {
+    uuid id PK
+    string name
+    text description
+    decimal price
+    int stock
+    uuid category_id FK
+    string status
+    timestamp created_at
+  }
+  PRODUCT_IMAGES {
+    uuid id PK
+    uuid product_id FK
+    string url
+    boolean is_primary
+  }
+  ORDERS {
+    uuid id PK
+    uuid user_id FK
+    string status
+    decimal total
+    uuid address_id FK
+    timestamp created_at
+  }
+  ORDER_ITEMS {
+    uuid id PK
+    uuid order_id FK
+    uuid product_id FK
+    int quantity
+    decimal unit_price
+  }
+  PAYMENTS {
+    uuid id PK
+    uuid order_id FK
+    string method
+    string status
+    decimal amount
+    timestamp paid_at
+  }
+  REVIEWS {
+    uuid id PK
+    uuid user_id FK
+    uuid product_id FK
+    int rating
+    text comment
+    timestamp created_at
+  }
+
+  USERS ||--o{ ADDRESSES : "tem"
+  USERS ||--o{ ORDERS : "faz"
+  USERS ||--o{ REVIEWS : "escreve"
+  CATEGORIES ||--o{ PRODUCTS : "contém"
+  CATEGORIES ||--o{ CATEGORIES : "sub-categoria"
+  PRODUCTS ||--o{ PRODUCT_IMAGES : "tem"
+  PRODUCTS ||--o{ ORDER_ITEMS : "incluído em"
+  PRODUCTS ||--o{ REVIEWS : "recebe"
+  ORDERS ||--|{ ORDER_ITEMS : "composta de"
+  ORDERS ||--|| PAYMENTS : "pago por"
+  ORDERS }o--|| ADDRESSES : "entregue em"
+`;
+
+const { svg } = await mermaid.render('erd-svg', diagram);
+document.getElementById('erd').innerHTML = svg;
+
+document.querySelectorAll('#erd svg.erDiagram .node').forEach(node => {
+  const firstPath = node.querySelector('path[d]');
+  if (!firstPath) return;
+  const d = firstPath.getAttribute('d');
+  const nums = d.match(/-?[\d.]+/g)?.map(Number);
+  if (!nums || nums.length < 8) return;
+  const xs = [nums[0], nums[2], nums[4], nums[6]];
+  const ys = [nums[1], nums[3], nums[5], nums[7]];
+  const x = Math.min(...xs), y = Math.min(...ys);
+  const w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+  const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  rect.setAttribute('x', x); rect.setAttribute('y', y);
+  rect.setAttribute('width', w); rect.setAttribute('height', h);
+  rect.setAttribute('rx', '8');
+  for (const a of ['fill', 'stroke', 'stroke-width', 'class', 'style']) {
+    if (firstPath.hasAttribute(a)) rect.setAttribute(a, firstPath.getAttribute(a));
+  }
+  firstPath.replaceWith(rect);
+});
+
+document.querySelectorAll('#erd svg.erDiagram .row-rect-odd path, #erd svg.erDiagram .row-rect-even path').forEach(p => {
+  p.setAttribute('stroke', 'none');
+});
+</script>
