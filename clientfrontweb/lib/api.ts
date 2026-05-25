@@ -1,0 +1,53 @@
+import { cookies } from 'next/headers'
+import type { PageResponse, Product, Category, Order, Review, Address } from './types'
+
+const BASE = process.env.API_URL ?? 'http://localhost:8090'
+
+async function authHeaders(): Promise<HeadersInit> {
+  const store = await cookies()
+  const token = store.get('token')?.value
+  return token ? { Authorization: `Bearer ${token}` } : {}
+}
+
+async function get<T>(path: string, auth = false): Promise<T> {
+  const headers: HeadersInit = auth ? await authHeaders() : {}
+  const res = await fetch(`${BASE}${path}`, { headers })
+  if (!res.ok) throw new Error(`API error ${res.status}: ${path}`)
+  return res.json()
+}
+
+export async function getProducts(page = 0, size = 12): Promise<PageResponse<Product>> {
+  return get(`/api/products?page=${page}&size=${size}`)
+}
+
+export async function getProductsByCategory(categoryId: string, page = 0, size = 12): Promise<PageResponse<Product>> {
+  return get(`/api/products/category/${categoryId}?page=${page}&size=${size}`)
+}
+
+export async function searchProducts(q: string, page = 0, size = 12): Promise<PageResponse<Product>> {
+  return get(`/api/products/search?q=${encodeURIComponent(q)}&page=${page}&size=${size}`)
+}
+
+export async function getProduct(id: string): Promise<Product> {
+  return get(`/api/products/${id}`)
+}
+
+export async function getCategories(): Promise<Category[]> {
+  return get('/api/categories')
+}
+
+export async function getProductReviews(productId: string, page = 0): Promise<PageResponse<Review>> {
+  return get(`/api/products/${productId}/reviews?page=${page}&size=10`)
+}
+
+export async function getOrders(page = 0): Promise<PageResponse<Order>> {
+  return get(`/api/orders?page=${page}&size=10`, true)
+}
+
+export async function getOrder(id: string): Promise<Order> {
+  return get(`/api/orders/${id}`, true)
+}
+
+export async function getUserAddresses(userId: string): Promise<Address[]> {
+  return get(`/api/users/${userId}/addresses`, true)
+}

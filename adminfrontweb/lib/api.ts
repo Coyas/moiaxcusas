@@ -1,0 +1,45 @@
+import { cookies } from 'next/headers'
+import type { PageResponse, Product, Category, Order, User } from './types'
+
+const BASE = process.env.API_URL ?? 'http://localhost:8090'
+
+async function authHeaders(): Promise<HeadersInit> {
+  const store = await cookies()
+  const token = store.get('token')?.value
+  return token ? { Authorization: `Bearer ${token}` } : {}
+}
+
+async function get<T>(path: string): Promise<T> {
+  const headers = await authHeaders()
+  const res = await fetch(`${BASE}${path}`, { headers })
+  if (!res.ok) throw new Error(`API ${res.status}: ${path}`)
+  return res.json()
+}
+
+// Products
+export async function getProducts(page = 0, size = 20): Promise<PageResponse<Product>> {
+  return get(`/api/products?page=${page}&size=${size}`)
+}
+
+export async function getProduct(id: string): Promise<Product> {
+  return get(`/api/products/${id}`)
+}
+
+// Categories
+export async function getCategories(): Promise<Category[]> {
+  return get('/api/categories')
+}
+
+// Orders
+export async function getAllOrders(page = 0, size = 20): Promise<PageResponse<Order>> {
+  return get(`/api/admin/orders?page=${page}&size=${size}`)
+}
+
+export async function getOrder(id: string): Promise<Order> {
+  return get(`/api/orders/${id}`)
+}
+
+// Users
+export async function getUsers(page = 0, size = 20): Promise<PageResponse<User>> {
+  return get(`/api/users?page=${page}&size=${size}`)
+}
