@@ -49,9 +49,11 @@ a {
   text-decoration: none;
 }
 
-button {
-  background-color: transparent;
-  cursor: pointer;
+@layer base {
+  button {
+    background-color: transparent;
+    cursor: pointer;
+  }
 }
 
 /* Scrollbar styling */
