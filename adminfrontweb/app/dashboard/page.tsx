@@ -1,10 +1,10 @@
 import { getProducts, getAllOrders, getUsers, getCategories } from '../../lib/api'
-import { formatPrice } from '../../lib/utils'
+import { formatPrice, formatDate, getStatusLabel } from '../../lib/utils'
 import Link from 'next/link'
 
 async function getStats() {
   const [products, orders, users, categories] = await Promise.allSettled([
-    getProducts(0, 100),
+    getProducts(0, 200),
     getAllOrders(0, 100),
     getUsers(0, 100),
     getCategories(),
@@ -19,13 +19,16 @@ async function getStats() {
     .filter(o => o.status !== 'CANCELLED')
     .reduce((sum, o) => sum + o.total, 0) ?? 0
 
+  const lowStock = productData?.content.filter(p => p.stock <= 5 && p.status === 'ACTIVE') ?? []
+
   return {
     totalProducts:   productData?.totalElements  ?? 0,
     totalOrders:     orderData?.totalElements    ?? 0,
     totalUsers:      userData?.totalElements     ?? 0,
     totalCategories: categoryData?.length        ?? 0,
     revenue,
-    recentOrders:    orderData?.content.slice(0, 5) ?? [],
+    recentOrders: orderData?.content.slice(0, 8) ?? [],
+    lowStock,
   }
 }
 
@@ -33,80 +36,117 @@ export default async function DashboardPage() {
   const stats = await getStats()
 
   const cards = [
-    { label: 'Produtos',    value: stats.totalProducts,            href: '/dashboard/produtos',     color: 'bg-indigo-50 text-indigo-600',  icon: '📦' },
-    { label: 'Pedidos',     value: stats.totalOrders,             href: '/dashboard/pedidos',      color: 'bg-blue-50 text-blue-600',     icon: '🛒' },
-    { label: 'Utilizadores',value: stats.totalUsers,              href: '/dashboard/utilizadores', color: 'bg-emerald-50 text-emerald-600',icon: '👥' },
-    { label: 'Categorias',  value: stats.totalCategories,         href: '/dashboard/categorias',   color: 'bg-amber-50 text-amber-600',   icon: '🏷️' },
-    { label: 'Receita Total',value: formatPrice(stats.revenue),   href: '/dashboard/pedidos',      color: 'bg-rose-50 text-rose-600',     icon: '💰', wide: true },
+    { label: 'Produtos',     value: stats.totalProducts,   href: '/dashboard/produtos',     bg: 'bg-indigo-50',  text: 'text-indigo-600',  icon: '📦' },
+    { label: 'Encomendas',   value: stats.totalOrders,     href: '/dashboard/pedidos',      bg: 'bg-blue-50',    text: 'text-blue-600',    icon: '🛒' },
+    { label: 'Utilizadores', value: stats.totalUsers,      href: '/dashboard/utilizadores', bg: 'bg-emerald-50', text: 'text-emerald-600', icon: '👥' },
+    { label: 'Categorias',   value: stats.totalCategories, href: '/dashboard/categorias',   bg: 'bg-amber-50',   text: 'text-amber-600',   icon: '🏷️' },
   ]
 
   return (
-    <div className="p-8">
-      <div className="mb-8">
+    <div className="p-8 space-y-8">
+      <div>
         <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
         <p className="text-gray-500 text-sm mt-1">Visão geral do marketplace</p>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        {cards.filter(c => !c.wide).map(card => (
+      {/* KPI cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {cards.map(card => (
           <Link key={card.label} href={card.href}
             className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm hover:shadow-md transition-shadow"
           >
-            <div className={`inline-flex items-center justify-center w-10 h-10 rounded-lg text-lg mb-3 ${card.color}`}>
+            <div className={`inline-flex items-center justify-center w-10 h-10 rounded-lg text-lg mb-3 ${card.bg} ${card.text}`}>
               {card.icon}
             </div>
             <div className="text-2xl font-bold text-gray-900">{card.value}</div>
             <div className="text-sm text-gray-500 mt-0.5">{card.label}</div>
           </Link>
         ))}
-        {cards.filter(c => c.wide).map(card => (
-          <Link key={card.label} href={card.href}
-            className="col-span-2 lg:col-span-4 bg-white rounded-xl border border-gray-100 p-5 shadow-sm hover:shadow-md transition-shadow flex items-center gap-4"
-          >
-            <div className={`inline-flex items-center justify-center w-12 h-12 rounded-xl text-xl ${card.color}`}>
-              {card.icon}
-            </div>
-            <div>
-              <div className="text-3xl font-bold text-gray-900">{card.value}</div>
-              <div className="text-sm text-gray-500">{card.label} (pedidos não cancelados)</div>
-            </div>
-          </Link>
-        ))}
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm">
-        <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-          <h2 className="text-base font-semibold text-gray-900">Últimos Pedidos</h2>
-          <Link href="/dashboard/pedidos" className="text-sm text-indigo-600 hover:text-indigo-700 font-medium">
-            Ver todos →
-          </Link>
+      {/* Revenue banner */}
+      <Link href="/dashboard/pedidos"
+        className="flex items-center gap-5 bg-gradient-to-r from-indigo-600 to-indigo-500 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow"
+      >
+        <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center text-2xl shrink-0">💰</div>
+        <div>
+          <div className="text-3xl font-bold text-white">{formatPrice(stats.revenue)}</div>
+          <div className="text-indigo-200 text-sm mt-0.5">Receita total (encomendas não canceladas)</div>
         </div>
-        {stats.recentOrders.length === 0 ? (
-          <div className="px-6 py-12 text-center text-gray-400 text-sm">Sem pedidos ainda</div>
-        ) : (
-          <div className="divide-y divide-gray-50">
-            {stats.recentOrders.map(order => (
-              <Link key={order.id} href={`/dashboard/pedidos/${order.id}`}
-                className="flex items-center justify-between px-6 py-3 hover:bg-gray-50 transition-colors"
-              >
-                <div>
-                  <p className="text-sm font-medium text-gray-900">#{order.id.slice(0, 8).toUpperCase()}</p>
-                  <p className="text-xs text-gray-400">{order.items.length} {order.items.length === 1 ? 'item' : 'itens'}</p>
-                </div>
-                <div className="flex items-center gap-4">
-                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                    order.status === 'DELIVERED' ? 'bg-green-100 text-green-800' :
-                    order.status === 'CANCELLED' ? 'bg-red-100 text-red-800' :
-                    order.status === 'SHIPPED'   ? 'bg-purple-100 text-purple-800' :
-                    order.status === 'CONFIRMED' ? 'bg-blue-100 text-blue-800' :
-                    'bg-yellow-100 text-yellow-800'
-                  }`}>{order.status}</span>
-                  <span className="text-sm font-semibold text-gray-900">{formatPrice(order.total)}</span>
-                </div>
-              </Link>
-            ))}
+      </Link>
+
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        {/* Recent orders */}
+        <div className="xl:col-span-2 bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+          <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+            <h2 className="text-base font-semibold text-gray-900">Últimas Encomendas</h2>
+            <Link href="/dashboard/pedidos" className="text-sm text-indigo-600 hover:text-indigo-700 font-medium">
+              Ver todas →
+            </Link>
           </div>
-        )}
+          {stats.recentOrders.length === 0 ? (
+            <div className="px-6 py-12 text-center text-gray-400 text-sm">Sem encomendas ainda</div>
+          ) : (
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-gray-50 border-b border-gray-100">
+                  <th className="text-left px-6 py-3 font-medium text-gray-500 text-xs uppercase">Ref.</th>
+                  <th className="text-left px-6 py-3 font-medium text-gray-500 text-xs uppercase">Data</th>
+                  <th className="text-left px-6 py-3 font-medium text-gray-500 text-xs uppercase">Estado</th>
+                  <th className="text-right px-6 py-3 font-medium text-gray-500 text-xs uppercase">Total</th>
+                  <th className="px-6 py-3"></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-50">
+                {stats.recentOrders.map(order => {
+                  const s = getStatusLabel(order.status)
+                  return (
+                    <tr key={order.id} className="hover:bg-gray-50 transition-colors">
+                      <td className="px-6 py-3 font-mono text-xs text-gray-500 font-medium">#{order.id.slice(0, 8).toUpperCase()}</td>
+                      <td className="px-6 py-3 text-gray-500">{formatDate(order.createdAt)}</td>
+                      <td className="px-6 py-3">
+                        <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${s.color}`}>{s.label}</span>
+                      </td>
+                      <td className="px-6 py-3 text-right font-semibold text-gray-900">{formatPrice(order.total)}</td>
+                      <td className="px-6 py-3 text-right">
+                        <Link href={`/dashboard/pedidos/${order.id}`} className="text-indigo-600 hover:underline text-xs font-medium">Ver →</Link>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          )}
+        </div>
+
+        {/* Low stock alerts */}
+        <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+          <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+            <h2 className="text-base font-semibold text-gray-900">Stock Baixo</h2>
+            <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${stats.lowStock.length > 0 ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
+              {stats.lowStock.length}
+            </span>
+          </div>
+          {stats.lowStock.length === 0 ? (
+            <div className="px-6 py-12 text-center">
+              <div className="text-2xl mb-2">✅</div>
+              <p className="text-sm text-gray-400">Todos os produtos têm stock suficiente</p>
+            </div>
+          ) : (
+            <ul className="divide-y divide-gray-50">
+              {stats.lowStock.map(p => (
+                <li key={p.id}>
+                  <Link href={`/dashboard/produtos/${p.id}`} className="flex items-center justify-between px-6 py-3 hover:bg-gray-50 transition-colors">
+                    <span className="text-sm text-gray-900 font-medium truncate pr-2">{p.name}</span>
+                    <span className={`text-xs font-bold shrink-0 px-2 py-0.5 rounded-full ${p.stock === 0 ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>
+                      {p.stock === 0 ? 'Esgotado' : `${p.stock} und.`}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
     </div>
   )
