@@ -25,6 +25,12 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
+    public Page<ProductResponse> search(String q, Pageable pageable) {
+        return productRepository.findByNameContainingIgnoreCaseAndStatus(q, ProductStatus.ACTIVE, pageable)
+                .map(this::toResponse);
+    }
+
+    @Transactional(readOnly = true)
     public Page<ProductResponse> findByCategory(UUID categoryId, Pageable pageable) {
         return productRepository.findByCategoryIdAndStatus(categoryId, ProductStatus.ACTIVE, pageable)
                 .map(this::toResponse);

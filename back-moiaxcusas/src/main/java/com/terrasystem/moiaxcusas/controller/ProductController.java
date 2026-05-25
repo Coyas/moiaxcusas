@@ -22,6 +22,12 @@ public class ProductController {
         return ResponseEntity.ok(productService.findAll(pageable));
     }
 
+    @GetMapping("/search")
+    public ResponseEntity<Page<ProductResponse>> search(
+            @RequestParam String q, Pageable pageable) {
+        return ResponseEntity.ok(productService.search(q, pageable));
+    }
+
     @GetMapping("/category/{categoryId}")
     public ResponseEntity<Page<ProductResponse>> findByCategory(
             @PathVariable UUID categoryId, Pageable pageable) {
