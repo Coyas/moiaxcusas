@@ -33,7 +33,7 @@ public class AuthService {
                 .build();
         userRepository.save(user);
         String token = jwtUtil.generate(user.getEmail(), user.getRole().name());
-        return new AuthResponse(token, user.getEmail(), user.getRole().name(), user.getId().toString());
+        return new AuthResponse(token, user.getEmail(), user.getName(), user.getRole().name(), user.getId().toString());
     }
 
     public AuthResponse login(LoginRequest req) {
@@ -41,6 +41,12 @@ public class AuthService {
         User user = userRepository.findByEmail(req.email())
                 .orElseThrow(() -> new BusinessException("User not found"));
         String token = jwtUtil.generate(user.getEmail(), user.getRole().name());
-        return new AuthResponse(token, user.getEmail(), user.getRole().name(), user.getId().toString());
+        return new AuthResponse(token, user.getEmail(), user.getName(), user.getRole().name(), user.getId().toString());
+    }
+
+    public AuthResponse me(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new BusinessException("User not found"));
+        return new AuthResponse(null, user.getEmail(), user.getName(), user.getRole().name(), user.getId().toString());
     }
 }
