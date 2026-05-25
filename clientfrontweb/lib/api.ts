@@ -70,3 +70,16 @@ export async function getOrder(id: string): Promise<Order> {
 export async function getUserAddresses(userId: string): Promise<Address[]> {
   return get(`/api/users/${userId}/addresses`, true)
 }
+
+export interface UserProfile {
+  id: string
+  name: string
+  email: string
+  phone: string | null
+  role: string
+  createdAt: string
+}
+
+export async function getUserProfile(userId: string): Promise<UserProfile> {
+  return get(`/api/users/${userId}`, true)
+}

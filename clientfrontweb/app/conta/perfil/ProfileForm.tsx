@@ -6,9 +6,10 @@ import { updateProfile, changePassword } from '@/app/actions/profile'
 interface Props {
   passwordMode?: boolean
   initialName?: string
+  initialPhone?: string
 }
 
-export default function ProfileForm({ passwordMode = false, initialName = '' }: Props) {
+export default function ProfileForm({ passwordMode = false, initialName = '', initialPhone = '' }: Props) {
   const action = passwordMode ? changePassword : updateProfile
   const [state, formAction, pending] = useActionState(action, null)
 
@@ -87,6 +88,7 @@ export default function ProfileForm({ passwordMode = false, initialName = '' }: 
           name="phone"
           type="tel"
           className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]"
+          defaultValue={initialPhone}
           placeholder="+351 900 000 000"
         />
       </div>
