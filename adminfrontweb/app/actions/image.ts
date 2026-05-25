@@ -47,7 +47,7 @@ export async function uploadProductImage(
   const { buffer, filename } = await processImage(file)
 
   const processed = new FormData()
-  processed.append('file', new Blob([buffer], { type: 'image/webp' }), filename)
+  processed.append('file', new Blob([new Uint8Array(buffer)], { type: 'image/webp' }), filename)
 
   const res = await fetch(`${BASE}/api/products/${productId}/images`, {
     method: 'POST',
