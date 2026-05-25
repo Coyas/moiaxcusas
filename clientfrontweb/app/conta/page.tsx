@@ -1,20 +1,11 @@
-import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { logout } from '@/app/actions/auth'
+import { getMe } from '@/lib/api'
 
 export default async function ContaPage() {
-  const store = await cookies()
-  const raw = store.get('user-info')?.value
-
-  if (!raw) redirect('/auth/entrar')
-
-  let user: { email: string; role: string; userId: string }
-  try {
-    user = JSON.parse(raw)
-  } catch {
-    redirect('/auth/entrar')
-  }
+  const user = await getMe()
+  if (!user) redirect('/auth/entrar')
 
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -23,11 +14,11 @@ export default async function ContaPage() {
       <div className="bg-white rounded-2xl border border-[var(--color-border)] p-6 mb-6">
         <div className="flex items-center gap-4 mb-6">
           <div className="w-14 h-14 rounded-full bg-indigo-100 flex items-center justify-center text-2xl font-bold text-[var(--color-brand)]">
-            {user.email.charAt(0).toUpperCase()}
+            {user.name.charAt(0).toUpperCase()}
           </div>
           <div>
-            <p className="font-semibold text-gray-900">{user.email}</p>
-            <p className="text-sm text-gray-500 capitalize">{user.role.toLowerCase()}</p>
+            <p className="font-semibold text-gray-900">{user.name}</p>
+            <p className="text-sm text-gray-500">{user.email}</p>
           </div>
         </div>
 
@@ -44,13 +35,13 @@ export default async function ContaPage() {
           </Link>
 
           <Link
-            href="/produtos"
+            href="/conta/moradas"
             className="flex items-center gap-3 p-4 rounded-xl border border-[var(--color-border)] hover:border-[var(--color-brand)] hover:bg-indigo-50 transition-colors group"
           >
-            <span className="text-2xl">🛍️</span>
+            <span className="text-2xl">📍</span>
             <div>
-              <p className="font-medium text-gray-900 group-hover:text-[var(--color-brand)]">Explorar produtos</p>
-              <p className="text-xs text-gray-500">Descobrir novidades</p>
+              <p className="font-medium text-gray-900 group-hover:text-[var(--color-brand)]">As minhas moradas</p>
+              <p className="text-xs text-gray-500">Gerir endereços de entrega</p>
             </div>
           </Link>
         </div>

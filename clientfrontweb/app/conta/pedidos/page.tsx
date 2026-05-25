@@ -5,13 +5,20 @@ import { getOrders } from '@/lib/api'
 import { formatPrice, formatDate, getStatusLabel } from '@/lib/utils'
 import EmptyState from '../../components/EmptyState'
 
-export default async function PedidosPage() {
+interface Props {
+  searchParams: Promise<{ page?: string }>
+}
+
+export default async function PedidosPage({ searchParams }: Props) {
   const store = await cookies()
   if (!store.get('token')) redirect('/auth/entrar')
 
-  const ordersPage = await getOrders().catch(() => ({ content: [], totalPages: 0, totalElements: 0, number: 0, size: 10 }))
+  const { page: pageParam } = await searchParams
+  const page = Math.max(0, parseInt(pageParam ?? '0', 10) || 0)
 
-  if (ordersPage.content.length === 0) {
+  const ordersPage = await getOrders(page).catch(() => ({ content: [], totalPages: 0, totalElements: 0, number: 0, size: 10 }))
+
+  if (ordersPage.content.length === 0 && page === 0) {
     return (
       <EmptyState
         title="Ainda não fizeste nenhum pedido"
@@ -21,6 +28,8 @@ export default async function PedidosPage() {
       />
     )
   }
+
+  const totalPages = ordersPage.totalPages ?? 1
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -55,6 +64,30 @@ export default async function PedidosPage() {
           )
         })}
       </div>
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center gap-2 mt-8">
+          {page > 0 && (
+            <Link
+              href={`/conta/pedidos?page=${page - 1}`}
+              className="px-4 py-2 text-sm font-medium text-[var(--color-brand)] border border-[var(--color-brand)] rounded-lg hover:bg-indigo-50 transition-colors"
+            >
+              ← Anterior
+            </Link>
+          )}
+          <span className="text-sm text-gray-500">
+            Página {page + 1} de {totalPages}
+          </span>
+          {page + 1 < totalPages && (
+            <Link
+              href={`/conta/pedidos?page=${page + 1}`}
+              className="px-4 py-2 text-sm font-medium text-[var(--color-brand)] border border-[var(--color-brand)] rounded-lg hover:bg-indigo-50 transition-colors"
+            >
+              Próxima →
+            </Link>
+          )}
+        </div>
+      )}
     </div>
   )
 }
