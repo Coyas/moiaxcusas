@@ -73,9 +73,8 @@ export default async function HomePage() {
       <section className="relative min-h-[88vh] flex items-center bg-[#0f0f11] overflow-hidden">
         {/* Background gradient blobs */}
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] rounded-full bg-[var(--color-brand)] opacity-20 blur-[120px]" />
-          <div className="absolute bottom-[-10%] left-[20%] w-[400px] h-[400px] rounded-full bg-violet-600 opacity-15 blur-[100px]" />
-          <div className="absolute top-[30%] left-[-5%] w-[300px] h-[300px] rounded-full bg-indigo-400 opacity-10 blur-[80px]" />
+          <div className="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] rounded-full bg-[var(--color-brand)] opacity-[0.05] blur-[140px]" />
+          <div className="absolute bottom-[-10%] left-[20%] w-[400px] h-[400px] rounded-full bg-violet-600 opacity-[0.04] blur-[120px]" />
         </div>
 
         {/* Subtle dot grid */}
@@ -228,7 +227,7 @@ export default async function HomePage() {
       {/* ── CTA ───────────────────────────────────────────────── */}
       <section className="relative overflow-hidden bg-[#0f0f11]">
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-[-50%] left-[50%] -translate-x-1/2 w-[600px] h-[400px] rounded-full bg-[var(--color-brand)] opacity-20 blur-[100px]" />
+          <div className="absolute top-[-50%] left-[50%] -translate-x-1/2 w-[600px] h-[400px] rounded-full bg-[var(--color-brand)] opacity-[0.06] blur-[120px]" />
         </div>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
           <h2 className="font-serif text-4xl sm:text-5xl text-white mb-6">
