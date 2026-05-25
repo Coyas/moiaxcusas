@@ -77,6 +77,14 @@ As imagens de seed estão em `back-moiaxcusas/src/main/resources/seed-images/` e
 
 Upload de novas imagens: `POST /api/products/{id}/images` (multipart). Ficheiros guardados em `/app/uploads/{uuid}.{ext}`. URL armazenada na BD como `/uploads/{filename}`.
 
+**Processamento no admin:** antes de enviar ao backend, a Server Action `uploadProductImage` passa o ficheiro pelo **Sharp** (Node.js) — redimensiona para máx 800×800 px (sem ampliar) e converte para WebP com qualidade 82. O limite do body das Server Actions está em `2 MB` (`adminfrontweb/next.config.ts → serverActions.bodySizeLimit`).
+
+Sharp precisa de binários nativos copiados explicitamente no Dockerfile do admin:
+```dockerfile
+COPY --from=builder /app/node_modules/sharp ./node_modules/sharp
+COPY --from=builder /app/node_modules/@img ./node_modules/@img
+```
+
 ---
 
 ## Autenticação — como funciona
@@ -99,8 +107,8 @@ const me = await getMe() // { email, name, role, userId } | null
 
 **Porquê:** um cookie `httpOnly: false` com `userId` e `role` estava exposto a XSS. O endpoint `/api/auth/me` lê os dados da BD via token e garante que os dados são sempre actuais.
 
-### Admin middleware — verificação de role sem HTTP
-O middleware do admin (`adminfrontweb/middleware.ts`) corre no Edge Runtime antes de qualquer fetch. Para verificar o role sem chamar o backend, decodifica o payload JWT (segmento base64url do meio) e lê o campo `role`:
+### Admin proxy — verificação de role sem HTTP
+O proxy do admin (`adminfrontweb/proxy.ts`) corre no Edge Runtime antes de qualquer fetch. Para verificar o role sem chamar o backend, decodifica o payload JWT (segmento base64url do meio) e lê o campo `role`:
 
 ```typescript
 function getRoleFromToken(token: string): string | null {
@@ -118,12 +126,17 @@ A assinatura do token é verificada pelo backend em todas as chamadas autenticad
 
 ## Páginas da conta do cliente (`/conta`)
 
+Layout com sidebar persistente (`ContaSidebar.tsx`) — auth check feito uma vez no `layout.tsx`.
+
 | Rota | Descrição |
 |---|---|
-| `/conta` | Resumo — nome, email, links para pedidos e moradas |
-| `/conta/pedidos` | Lista de encomendas com paginação (`?page=N`) |
-| `/conta/pedidos/[id]` | Detalhe de uma encomenda |
+| `/conta` | Tabela de encomendas com paginação (`?page=N`) |
+| `/conta/pedidos` | Redireciona para `/conta` |
+| `/conta/pedidos/[id]` | Detalhe de uma encomenda (itens, total, estado, pagamento) |
 | `/conta/moradas` | Gestão de moradas (listar, adicionar, remover) |
+| `/conta/perfil` | Editar nome/telefone e alterar password |
+
+Sidebar nav definida no array `NAV` em `clientfrontweb/app/conta/ContaSidebar.tsx` — adicionar itens futuros aí.
 
 ---
 
