@@ -2,8 +2,19 @@
 
 import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
+import sharp from 'sharp'
 
 const BASE = process.env.API_URL ?? 'http://localhost:8090'
+
+async function processImage(file: File): Promise<{ buffer: Buffer; filename: string }> {
+  const arrayBuffer = await file.arrayBuffer()
+  const buffer = await sharp(Buffer.from(arrayBuffer))
+    .resize(800, 800, { fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: 82 })
+    .toBuffer()
+  const filename = file.name.replace(/\.[^.]+$/, '') + '.webp'
+  return { buffer, filename }
+}
 
 async function getToken() {
   const store = await cookies()
@@ -30,10 +41,18 @@ export async function uploadProductImage(
   formData: FormData
 ): Promise<{ ok: boolean; image?: ImageRecord; error?: string }> {
   const token = await getToken()
+  const file = formData.get('file') as File | null
+  if (!file) return { ok: false, error: 'Ficheiro em falta' }
+
+  const { buffer, filename } = await processImage(file)
+
+  const processed = new FormData()
+  processed.append('file', new Blob([buffer], { type: 'image/webp' }), filename)
+
   const res = await fetch(`${BASE}/api/products/${productId}/images`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}` },
-    body: formData,
+    body: processed,
   })
   if (!res.ok) {
     const body = await res.json().catch(() => ({}))

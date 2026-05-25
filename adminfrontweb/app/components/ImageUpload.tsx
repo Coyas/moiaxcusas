@@ -24,13 +24,12 @@ export default function ImageUpload({ productId }: { productId: string }) {
     const file = e.target.files?.[0]
     if (!file) return
 
-    const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
-    if (!allowed.includes(file.type)) {
-      setError('Apenas JPEG, PNG, WebP ou GIF')
+    if (!file.type.startsWith('image/')) {
+      setError('Apenas ficheiros de imagem são suportados')
       return
     }
-    if (file.size > 10 * 1024 * 1024) {
-      setError('Ficheiro demasiado grande (máx 10 MB)')
+    if (file.size > 2 * 1024 * 1024) {
+      setError('Ficheiro demasiado grande (máx 2 MB)')
       return
     }
 
@@ -79,7 +78,7 @@ export default function ImageUpload({ productId }: { productId: string }) {
           <input
             ref={inputRef}
             type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif"
+            accept="image/*"
             className="hidden"
             disabled={uploading}
             onChange={handleFileChange}
