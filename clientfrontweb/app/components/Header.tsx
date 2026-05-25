@@ -61,7 +61,7 @@ export default function Header({ user }: Props) {
                   {user.name.split(' ')[0]}
                 </Link>
                 <form action={logout}>
-                  <button type="submit" className="text-xs text-gray-400 hover:text-red-500 transition-colors">Sair</button>
+                  <button type="submit" className="bg-transparent cursor-pointer text-xs text-gray-400 hover:text-red-500 transition-colors">Sair</button>
                 </form>
               </div>
             ) : (
@@ -113,7 +113,7 @@ export default function Header({ user }: Props) {
             <>
               <Link href="/conta" className="block text-sm font-medium text-gray-700 py-1" onClick={() => setMenuOpen(false)}>A minha conta — {user.name}</Link>
               <form action={logout}>
-                <button type="submit" className="text-sm text-red-500">Terminar sessão</button>
+                <button type="submit" className="bg-transparent cursor-pointer text-sm text-red-500">Terminar sessão</button>
               </form>
             </>
           ) : (

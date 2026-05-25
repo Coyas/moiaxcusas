@@ -126,8 +126,6 @@ export default async function HomePage() {
           </div>
         </div>
 
-        {/* Bottom fade */}
-        <div className="absolute bottom-0 inset-x-0 h-24 bg-gradient-to-t from-[var(--background)] to-transparent" />
       </section>
 
       {/* ── Trust bar ─────────────────────────────────────────── */}

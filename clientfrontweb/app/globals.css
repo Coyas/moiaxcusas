@@ -49,6 +49,11 @@ a {
   text-decoration: none;
 }
 
+button {
+  background-color: transparent;
+  cursor: pointer;
+}
+
 /* Scrollbar styling */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
