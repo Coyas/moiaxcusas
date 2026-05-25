@@ -45,7 +45,7 @@ $2b$10$mGFc.GOpxT1OqYKe3nVbkuRv.CneA134dWFgpkMq.0089r2ZOYU82
 
 ## Flyway — Regras
 
-- **Nunca criar V3+ para corrigir dados do V2.** Editar `V2__seed_data.sql` directamente e fazer reset do volume.
+- **Nunca criar V4+ para corrigir dados de migrations anteriores.** Editar o ficheiro original directamente e fazer reset do volume.
 - Reset: `docker compose down -v && docker compose up -d --build`
 - Migrations actuais: `V1__initial_schema.sql` → `V2__seed_data.sql` → `V3__seed_images.sql`
 
@@ -76,6 +76,54 @@ $2b$10$mGFc.GOpxT1OqYKe3nVbkuRv.CneA134dWFgpkMq.0089r2ZOYU82
 As imagens de seed estão em `back-moiaxcusas/src/main/resources/seed-images/` e são copiadas para o volume `/app/uploads` pelo `docker-entrypoint.sh` antes de o JAR arrancar (apenas se o ficheiro ainda não existir).
 
 Upload de novas imagens: `POST /api/products/{id}/images` (multipart). Ficheiros guardados em `/app/uploads/{uuid}.{ext}`. URL armazenada na BD como `/uploads/{filename}`.
+
+---
+
+## Autenticação — como funciona
+
+### Token JWT (cookie `token`)
+- `httpOnly: true` — invisível ao JavaScript do browser.
+- Definido em login/registo pela Server Action (`app/actions/auth.ts`).
+- Lido apenas em Server Components e Server Actions via `cookies()` do `next/headers`.
+
+### Perfil do utilizador (`/api/auth/me`)
+Não existe cookie `user-info`. Para saber quem está autenticado:
+
+```typescript
+// Server Component ou Server Action
+import { getMe } from '@/lib/api'
+const me = await getMe() // { email, name, role, userId } | null
+```
+
+`getMe()` faz `GET /api/auth/me` com o token. A função existe em `clientfrontweb/lib/api.ts` e `adminfrontweb/lib/api.ts`.
+
+**Porquê:** um cookie `httpOnly: false` com `userId` e `role` estava exposto a XSS. O endpoint `/api/auth/me` lê os dados da BD via token e garante que os dados são sempre actuais.
+
+### Admin middleware — verificação de role sem HTTP
+O middleware do admin (`adminfrontweb/middleware.ts`) corre no Edge Runtime antes de qualquer fetch. Para verificar o role sem chamar o backend, decodifica o payload JWT (segmento base64url do meio) e lê o campo `role`:
+
+```typescript
+function getRoleFromToken(token: string): string | null {
+  try {
+    const payload = token.split('.')[1]
+    const decoded = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')))
+    return decoded.role ?? null
+  } catch { return null }
+}
+```
+
+A assinatura do token é verificada pelo backend em todas as chamadas autenticadas.
+
+---
+
+## Páginas da conta do cliente (`/conta`)
+
+| Rota | Descrição |
+|---|---|
+| `/conta` | Resumo — nome, email, links para pedidos e moradas |
+| `/conta/pedidos` | Lista de encomendas com paginação (`?page=N`) |
+| `/conta/pedidos/[id]` | Detalhe de uma encomenda |
+| `/conta/moradas` | Gestão de moradas (listar, adicionar, remover) |
 
 ---
 
