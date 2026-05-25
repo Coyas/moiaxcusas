@@ -23,17 +23,7 @@ export default function CheckoutPage() {
   useEffect(() => {
     async function loadAddresses() {
       try {
-        const raw = document.cookie
-          .split(';')
-          .map(c => c.trim())
-          .find(c => c.startsWith('user-info='))
-          ?.split('=').slice(1).join('=')
-
-        if (!raw) return
-        const user = JSON.parse(decodeURIComponent(raw))
-        if (!user?.userId) return
-
-        const data = await getAddresses(user.userId)
+        const data = await getAddresses()
         setAddresses(data)
         const def = data.find((a: Address) => a.isDefault)
         if (def) setSelectedAddress(def.id)
@@ -46,16 +36,7 @@ export default function CheckoutPage() {
   async function handleAddAddress(e: React.FormEvent) {
     e.preventDefault()
     try {
-      const raw = document.cookie
-        .split(';')
-        .map(c => c.trim())
-        .find(c => c.startsWith('user-info='))
-        ?.split('=').slice(1).join('=')
-
-      if (!raw) return
-      const user = JSON.parse(decodeURIComponent(raw))
-
-      const result = await addAddress(user.userId, {
+      const result = await addAddress({
         ...newAddress,
         isDefault: addresses.length === 0,
       })

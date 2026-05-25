@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
-import { cookies } from 'next/headers'
 import './globals.css'
 import { CartProvider } from './providers'
 import Header from './components/Header'
+import { getMe } from '@/lib/api'
 
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
 const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] })
@@ -14,12 +14,7 @@ export const metadata: Metadata = {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const store = await cookies()
-  const rawUser = store.get('user-info')?.value
-  let user: { email: string; role: string; userId: string } | null = null
-  if (rawUser) {
-    try { user = JSON.parse(rawUser) } catch {}
-  }
+  const user = await getMe()
 
   return (
     <html lang="pt" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>

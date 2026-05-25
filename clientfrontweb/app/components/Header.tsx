@@ -4,9 +4,10 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { logout } from '@/app/actions/auth'
 import CartIcon from './CartIcon'
+import type { Me } from '@/lib/api'
 
 interface Props {
-  user: { email: string; role: string; userId: string } | null
+  user: Me | null
 }
 
 export default function Header({ user }: Props) {
@@ -38,7 +39,7 @@ export default function Header({ user }: Props) {
             {user ? (
               <div className="hidden md:flex items-center gap-3">
                 <Link href="/conta" className="text-sm font-medium text-gray-700 hover:text-[var(--color-brand)] transition-colors">
-                  {user.email}
+                  {user.name}
                 </Link>
                 <form action={logout}>
                   <button
@@ -81,7 +82,7 @@ export default function Header({ user }: Props) {
           <Link href="/produtos" className="block text-sm font-medium text-gray-700" onClick={() => setMenuOpen(false)}>Categorias</Link>
           {user ? (
             <>
-              <Link href="/conta" className="block text-sm font-medium text-gray-700" onClick={() => setMenuOpen(false)}>{user.email}</Link>
+              <Link href="/conta" className="block text-sm font-medium text-gray-700" onClick={() => setMenuOpen(false)}>{user.name}</Link>
               <form action={logout}>
                 <button type="submit" className="text-sm text-red-600">Sair</button>
               </form>

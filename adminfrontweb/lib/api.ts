@@ -3,6 +3,25 @@ import type { PageResponse, Product, Category, Order, User } from './types'
 
 const BASE = process.env.API_URL ?? 'http://localhost:8090'
 
+export interface Me {
+  email: string
+  name: string
+  role: string
+  userId: string
+}
+
+export async function getMe(): Promise<Me | null> {
+  const store = await cookies()
+  const token = store.get('token')?.value
+  if (!token) return null
+  const res = await fetch(`${BASE}/api/auth/me`, {
+    headers: { Authorization: `Bearer ${token}` },
+    next: { revalidate: 0 },
+  })
+  if (!res.ok) return null
+  return res.json()
+}
+
 async function authHeaders(): Promise<HeadersInit> {
   const store = await cookies()
   const token = store.get('token')?.value

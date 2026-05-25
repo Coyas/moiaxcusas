@@ -31,14 +31,6 @@ export async function login(_prev: { error?: string } | null, formData: FormData
       path: '/',
       maxAge: 86400,
     })
-
-    store.set('user-info', JSON.stringify({ email: data.email, role: data.role, userId: data.userId ?? '' }), {
-      httpOnly: false,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 86400,
-    })
   } catch {
     return { error: 'Erro de ligação ao servidor' }
   }
@@ -75,14 +67,6 @@ export async function register(_prev: { error?: string } | null, formData: FormD
       path: '/',
       maxAge: 86400,
     })
-
-    store.set('user-info', JSON.stringify({ email: data.email, role: data.role, userId: data.userId ?? '' }), {
-      httpOnly: false,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 86400,
-    })
   } catch {
     return { error: 'Erro de ligação ao servidor' }
   }
@@ -93,6 +77,5 @@ export async function register(_prev: { error?: string } | null, formData: FormD
 export async function logout() {
   const store = await cookies()
   store.delete('token')
-  store.delete('user-info')
   redirect('/')
 }
