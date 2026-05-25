@@ -3,10 +3,12 @@ package com.terrasystem.moiaxcusas.service;
 import com.terrasystem.moiaxcusas.dto.address.*;
 import com.terrasystem.moiaxcusas.dto.user.*;
 import com.terrasystem.moiaxcusas.entity.*;
+import com.terrasystem.moiaxcusas.exception.BusinessException;
 import com.terrasystem.moiaxcusas.exception.ResourceNotFoundException;
 import com.terrasystem.moiaxcusas.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
@@ -18,6 +20,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final AddressRepository addressRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public Page<UserResponse> findAll(Pageable pageable) {
         return userRepository.findAll(pageable).map(this::toResponse);
@@ -39,6 +42,16 @@ public class UserService {
         user.setName(req.name());
         user.setPhone(req.phone());
         return toResponse(userRepository.save(user));
+    }
+
+    @Transactional
+    public void changePassword(UUID id, ChangePasswordRequest req) {
+        User user = getUser(id);
+        if (!passwordEncoder.matches(req.currentPassword(), user.getPasswordHash())) {
+            throw new BusinessException("Password atual incorreta");
+        }
+        user.setPasswordHash(passwordEncoder.encode(req.newPassword()));
+        userRepository.save(user);
     }
 
     @Transactional

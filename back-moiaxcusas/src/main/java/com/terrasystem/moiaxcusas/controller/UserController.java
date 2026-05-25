@@ -35,6 +35,12 @@ public class UserController {
         return ResponseEntity.ok(userService.update(id, req));
     }
 
+    @PutMapping("/users/{id}/password")
+    public ResponseEntity<Void> changePassword(@PathVariable UUID id, @Valid @RequestBody ChangePasswordRequest req) {
+        userService.changePassword(id, req);
+        return ResponseEntity.noContent().build();
+    }
+
     @DeleteMapping("/users/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
