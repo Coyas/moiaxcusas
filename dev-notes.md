@@ -198,6 +198,22 @@ fetch(`/api/orders/${id}/status?status=${encodeURIComponent(status)}`, { method:
 
 ---
 
+## Auto-refresh dos dados
+
+As páginas da conta do cliente (`/conta`) e o dashboard do admin atualizam os dados automaticamente usando `router.refresh()` — re-executa os Server Components sem reload completo da página.
+
+**Componente:** `app/components/AutoRefresh.tsx` (existe em ambos os frontends)  
+**Configuração:** constante `REFRESH_MS` no topo de cada layout que o usa
+
+| Ficheiro | Constante | Valor actual |
+|---|---|---|
+| `clientfrontweb/app/conta/layout.tsx` | `REFRESH_MS` | 5000 ms (teste) |
+| `adminfrontweb/app/dashboard/layout.tsx` | `REFRESH_MS` | 5000 ms (teste) |
+
+> **TODO antes de produção:** mudar `REFRESH_MS` para `30000` (30 s) ou `15000` (15 s) em ambos os ficheiros. O valor actual de 5 s foi definido para facilitar testes.
+
+---
+
 ## Git
 
 - Monorepo único — todos os serviços no mesmo repositório.
