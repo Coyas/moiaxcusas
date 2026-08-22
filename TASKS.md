@@ -72,7 +72,7 @@ _Necessário antes de considerar a plataforma funcional para utilizadores reais.
 
 - [ ] **Modo escuro** — toggle dark/light usando variáveis CSS do Tailwind v4
 - [ ] **Multi-idioma** — suporte pt/en com `next-intl` ou similar
-- [ ] **API documentada** — Swagger/OpenAPI no backend (SpringDoc já é uma dependência Maven fácil de adicionar)
+- [x] **API documentada** — SpringDoc OpenAPI em `/swagger-ui/index.html` (`/v3/api-docs`), com esquema JWT bearer para testar endpoints autenticados diretamente na UI
 
 ---
 
