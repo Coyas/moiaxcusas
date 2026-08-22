@@ -2,9 +2,9 @@ import Link from 'next/link'
 import { getOrder } from '../../../../lib/api'
 import { formatPrice, formatDate } from '../../../../lib/utils'
 import Badge from '../../../components/Badge'
-import { updateOrderStatus } from '../../../actions/order'
+import { updateOrderStatus, updateOrderTracking } from '../../../actions/order'
 
-const ORDER_STATUSES = ['PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED']
+const ORDER_STATUSES = ['PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED', 'REFUNDED']
 
 export default async function PedidoDetailPage({
   params,
@@ -105,6 +105,38 @@ export default async function PedidoDetailPage({
               </form>
             ))}
           </div>
+        </div>
+
+        {/* Tracking */}
+        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+          <h2 className="text-sm font-semibold text-gray-700 mb-4">Rastreamento de envio</h2>
+          {order.trackingNumber && (
+            <p className="text-sm text-gray-600 mb-4">
+              Atual: <span className="font-medium text-gray-900">{order.trackingNumber}</span>
+              {order.carrier && <span className="text-gray-400"> · {order.carrier}</span>}
+            </p>
+          )}
+          <form action={updateOrderTracking.bind(null, id)} className="flex flex-wrap gap-3">
+            <input
+              name="trackingNumber"
+              defaultValue={order.trackingNumber ?? ''}
+              required
+              placeholder="Número de rastreio"
+              className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 flex-1 min-w-[180px]"
+            />
+            <input
+              name="carrier"
+              defaultValue={order.carrier ?? ''}
+              placeholder="Transportadora (opcional)"
+              className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 flex-1 min-w-[180px]"
+            />
+            <button
+              type="submit"
+              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg transition-colors"
+            >
+              Guardar
+            </button>
+          </form>
         </div>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers'
-import type { PageResponse, Product, Category, Order, Review, Address } from './types'
+import type { PageResponse, Product, Category, Order, Review, Address, ReturnRequest } from './types'
 
 const BASE = process.env.API_URL ?? 'http://localhost:8090'
 
@@ -79,6 +79,13 @@ export async function getOrders(page = 0): Promise<PageResponse<Order>> {
 
 export async function getOrder(id: string): Promise<Order> {
   return get(`/api/orders/${id}`, true)
+}
+
+export async function getReturnRequest(orderId: string): Promise<ReturnRequest | null> {
+  const headers = await authHeaders()
+  const res = await fetch(`${BASE}/api/orders/${orderId}/return`, { headers, next: { revalidate: 0 } })
+  if (!res.ok) return null
+  return res.json()
 }
 
 export async function getUserAddresses(userId: string): Promise<Address[]> {

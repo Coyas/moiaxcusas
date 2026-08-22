@@ -53,4 +53,13 @@ public class OrderController {
             @PathVariable UUID id, @RequestParam String status) {
         return ResponseEntity.ok(orderService.updateStatus(id, status));
     }
+
+    @PutMapping("/orders/{id}/tracking")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<OrderResponse> updateTracking(
+            @PathVariable UUID id,
+            @RequestParam String trackingNumber,
+            @RequestParam(required = false) String carrier) {
+        return ResponseEntity.ok(orderService.updateTracking(id, trackingNumber, carrier));
+    }
 }

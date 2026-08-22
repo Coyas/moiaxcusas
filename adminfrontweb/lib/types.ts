@@ -34,6 +34,29 @@ export interface Order {
   items: OrderItem[]
   paymentStatus: string | null
   createdAt: string
+  trackingNumber: string | null
+  carrier: string | null
+}
+
+export interface Review {
+  id: string
+  userId: string
+  userName: string
+  rating: number
+  comment: string | null
+  createdAt: string
+  approved: boolean
+  productId: string
+  productName: string
+}
+
+export interface ReturnRequest {
+  id: string
+  orderId: string
+  reason: string
+  status: string
+  createdAt: string
+  resolvedAt: string | null
 }
 
 export interface User {

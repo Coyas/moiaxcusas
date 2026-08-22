@@ -3,6 +3,7 @@ import Image from 'next/image'
 import type { Product } from '@/lib/types'
 import { formatPrice } from '@/lib/utils'
 import ReviewStars from './ReviewStars'
+import CompareToggle from './CompareToggle'
 
 export default function ProductCard({ product }: { product: Product }) {
   const imageUrl = product.imageUrls?.[0]
@@ -30,6 +31,8 @@ export default function ProductCard({ product }: { product: Product }) {
               </svg>
             </div>
           )}
+
+          <CompareToggle productId={product.id} />
 
           {/* Badges */}
           <div className="absolute top-2.5 left-2.5 flex flex-col gap-1.5">

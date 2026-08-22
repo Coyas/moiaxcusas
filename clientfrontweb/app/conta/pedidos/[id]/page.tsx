@@ -1,8 +1,9 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { getOrder } from '@/lib/api'
+import { getOrder, getReturnRequest } from '@/lib/api'
 import { formatPrice, formatDate, getStatusLabel } from '@/lib/utils'
 import OrderStatusTimeline from '@/app/components/OrderStatusTimeline'
+import ReturnRequestSection from './ReturnRequestSection'
 
 interface Props {
   params: Promise<{ id: string }>
@@ -10,7 +11,10 @@ interface Props {
 
 export default async function PedidoDetailPage({ params }: Props) {
   const { id } = await params
-  const order = await getOrder(id).catch(() => null)
+  const [order, returnRequest] = await Promise.all([
+    getOrder(id).catch(() => null),
+    getReturnRequest(id),
+  ])
   if (!order) notFound()
 
   const status = getStatusLabel(order.status)
@@ -57,6 +61,14 @@ export default async function PedidoDetailPage({ params }: Props) {
         <div className="px-6 py-5">
           <OrderStatusTimeline history={order.statusHistory} currentStatus={order.status} />
         </div>
+        {order.trackingNumber && (
+          <div className="px-6 py-4 border-t border-gray-100 bg-gray-50">
+            <p className="text-sm text-gray-600">
+              <span className="font-medium text-gray-900">Nº de rastreio:</span> {order.trackingNumber}
+              {order.carrier && <span className="text-gray-400"> · {order.carrier}</span>}
+            </p>
+          </div>
+        )}
       </div>
 
       {/* Items */}
@@ -89,6 +101,10 @@ export default async function PedidoDetailPage({ params }: Props) {
           <span className="font-bold text-xl text-gray-900">{formatPrice(order.total)}</span>
         </div>
       </div>
+
+      {(order.status === 'DELIVERED' || returnRequest) && (
+        <ReturnRequestSection orderId={order.id} initialRequest={returnRequest} />
+      )}
     </div>
   )
 }

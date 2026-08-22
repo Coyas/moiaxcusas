@@ -9,6 +9,8 @@ const links = [
   { href: '/dashboard/produtos',     label: 'Produtos',     icon: '📦' },
   { href: '/dashboard/categorias',   label: 'Categorias',   icon: '🏷️' },
   { href: '/dashboard/pedidos',      label: 'Pedidos',      icon: '🛒' },
+  { href: '/dashboard/devolucoes',   label: 'Devoluções',   icon: '↩️' },
+  { href: '/dashboard/reviews',      label: 'Avaliações',   icon: '⭐' },
   { href: '/dashboard/utilizadores', label: 'Utilizadores', icon: '👥' },
 ]
 

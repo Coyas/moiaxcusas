@@ -13,5 +13,7 @@ public record OrderResponse(
     List<OrderItemResponse> items,
     String paymentStatus,
     Instant createdAt,
-    List<OrderStatusHistoryResponse> statusHistory
+    List<OrderStatusHistoryResponse> statusHistory,
+    String trackingNumber,
+    String carrier
 ) {}

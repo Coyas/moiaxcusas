@@ -93,6 +93,13 @@ public class ProductService {
         productRepository.save(product);
     }
 
+    @Transactional(readOnly = true)
+    public List<ProductResponse> toResponseList(List<Product> products) {
+        Map<UUID, ReviewRepository.ProductRatingSummary> ratings =
+                ratingsFor(products.stream().map(Product::getId).toList());
+        return products.stream().map(p -> toResponse(p, ratings)).toList();
+    }
+
     private Category resolveCategory(UUID categoryId) {
         if (categoryId == null) return null;
         return categoryRepository.findById(categoryId)

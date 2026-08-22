@@ -25,6 +25,7 @@ public class OrderService {
     private final PaymentRepository paymentRepository;
     private final InvoiceService invoiceService;
     private final OrderStatusHistoryRepository orderStatusHistoryRepository;
+    private final OrderNotificationService orderNotificationService;
 
     @Transactional(readOnly = true)
     public Page<OrderResponse> findByUser(UUID userId, Pageable pageable) {
@@ -91,6 +92,7 @@ public class OrderService {
         Payment savedPayment = paymentRepository.save(payment);
 
         saved.setPayment(savedPayment);
+        orderNotificationService.orderConfirmed(saved);
         return toResponse(saved);
     }
 
@@ -104,7 +106,16 @@ public class OrderService {
         if (newStatus == OrderStatus.CONFIRMED) {
             invoiceService.generateForOrder(saved.getId());
         }
+        orderNotificationService.statusChanged(saved, newStatus);
         return toResponse(saved);
+    }
+
+    @Transactional
+    public OrderResponse updateTracking(UUID id, String trackingNumber, String carrier) {
+        Order order = getOrder(id);
+        order.setTrackingNumber(trackingNumber);
+        order.setCarrier(carrier);
+        return toResponse(orderRepository.save(order));
     }
 
     private void recordStatusChange(Order order, OrderStatus status) {
@@ -133,6 +144,7 @@ public class OrderService {
         return new OrderResponse(
                 o.getId(), o.getStatus().name(), o.getTotal(),
                 o.getAddress() != null ? o.getAddress().getId() : null,
-                items, paymentStatus, o.getCreatedAt(), history);
+                items, paymentStatus, o.getCreatedAt(), history,
+                o.getTrackingNumber(), o.getCarrier());
     }
 }

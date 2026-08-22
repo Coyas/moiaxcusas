@@ -2,8 +2,10 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { getProduct, getProductReviews } from '@/lib/api'
+import { getWishlist } from '@/app/actions/wishlist'
 import { formatPrice, formatDate } from '@/lib/utils'
 import AddToCartButton from '../../components/AddToCartButton'
+import WishlistButton from '../../components/WishlistButton'
 import ReviewStars from '../../components/ReviewStars'
 import ReviewForm from '../../components/ReviewForm'
 import ImageGallery from '../../components/ImageGallery'
@@ -17,12 +19,15 @@ export default async function ProductDetailPage({ params }: Props) {
   const store = await cookies()
   const isLoggedIn = !!store.get('token')?.value
 
-  const [product, reviewsPage] = await Promise.all([
+  const [product, reviewsPage, wishlist] = await Promise.all([
     getProduct(id).catch(() => null),
     getProductReviews(id).catch(() => ({ content: [], totalPages: 0, totalElements: 0, number: 0, size: 10 })),
+    isLoggedIn ? getWishlist() : Promise.resolve([]),
   ])
 
   if (!product) notFound()
+
+  const inWishlist = wishlist.some(p => p.id === id)
 
   const avgRating = reviewsPage.totalElements > 0
     ? reviewsPage.content.reduce((s, r) => s + r.rating, 0) / reviewsPage.content.length
@@ -117,6 +122,7 @@ export default async function ProductDetailPage({ params }: Props) {
 
           {/* Cart button */}
           <AddToCartButton product={product} />
+          <WishlistButton productId={product.id} initialInWishlist={inWishlist} isLoggedIn={isLoggedIn} />
         </div>
       </div>
 

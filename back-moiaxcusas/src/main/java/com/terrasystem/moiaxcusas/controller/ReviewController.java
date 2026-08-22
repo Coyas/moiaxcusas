@@ -47,4 +47,16 @@ public class ReviewController {
         reviewService.delete(id);
         return ResponseEntity.noContent().build();
     }
+
+    @GetMapping("/admin/reviews/pending")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Page<ReviewResponse>> findPending(Pageable pageable) {
+        return ResponseEntity.ok(reviewService.findPending(pageable));
+    }
+
+    @PutMapping("/admin/reviews/{id}/approve")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ReviewResponse> approve(@PathVariable UUID id) {
+        return ResponseEntity.ok(reviewService.approve(id));
+    }
 }

@@ -48,12 +48,12 @@ _Necessário antes de considerar a plataforma funcional para utilizadores reais.
 
 ### Funcionalidades de utilizador
 
-- [ ] **Lista de desejos (wishlist)** — guardar produtos para comprar mais tarde
-- [ ] **Comparação de produtos** — selecionar até 3 produtos e comparar side-by-side
-- [ ] **Moderação de reviews** — admin pode aprovar/rejeitar reviews antes de serem públicas
-- [ ] **Notificações por email** — confirmação de encomenda, mudança de estado (SHIPPED, DELIVERED)
-- [ ] **Rastreamento de envio** — campo de tracking number na encomenda + link para transportadora
-- [ ] **Fluxo de devoluções** — o utilizador pede devolução, admin aceita/rejeita, estado REFUNDED
+- [x] **Lista de desejos (wishlist)** — `wishlist_items` (V6), endpoints em `/api/users/{id}/wishlist`, botão "Guardar para depois" na ficha do produto e página `/conta/wishlist`
+- [x] **Comparação de produtos** — seleção até 3 produtos via `CompareProvider` (localStorage), barra flutuante e página `/produtos/comparar`
+- [x] **Moderação de reviews** — coluna `approved` (V6, default `false` para novas reviews); listagem pública e rating filtram por aprovadas; fila `/dashboard/reviews` no admin com aprovar/rejeitar
+- [x] **Notificações por email** — sistema interno simples (`LoggingEmailService`, regista a mensagem em vez de enviar por SMTP, que o projeto ainda não tem configurado): confirmação ao criar encomenda, aviso em SHIPPED/DELIVERED
+- [x] **Rastreamento de envio** — `trackingNumber`/`carrier` na encomenda (V6), formulário no admin, mostrado no detalhe da encomenda do cliente
+- [x] **Fluxo de devoluções** — `return_requests` (V6): cliente pede devolução em encomendas entregues, admin aprova (→ estado REFUNDED) ou rejeita em `/dashboard/devolucoes`
 
 ### Funcionalidades de admin
 

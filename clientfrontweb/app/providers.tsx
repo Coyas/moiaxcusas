@@ -70,3 +70,56 @@ export function useCart() {
   if (!ctx) throw new Error('useCart must be used inside CartProvider')
   return ctx
 }
+
+const MAX_COMPARE = 3
+
+interface CompareContextValue {
+  productIds: string[]
+  toggle: (productId: string) => void
+  remove: (productId: string) => void
+  clear: () => void
+  isFull: boolean
+}
+
+const CompareContext = createContext<CompareContextValue | null>(null)
+
+export function CompareProvider({ children }: { children: React.ReactNode }) {
+  const [productIds, setProductIds] = useState<string[]>([])
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('compare')
+      if (saved) setProductIds(JSON.parse(saved))
+    } catch {}
+  }, [])
+
+  useEffect(() => {
+    localStorage.setItem('compare', JSON.stringify(productIds))
+  }, [productIds])
+
+  const toggle = useCallback((productId: string) => {
+    setProductIds(prev =>
+      prev.includes(productId)
+        ? prev.filter(id => id !== productId)
+        : prev.length < MAX_COMPARE ? [...prev, productId] : prev
+    )
+  }, [])
+
+  const remove = useCallback((productId: string) => {
+    setProductIds(prev => prev.filter(id => id !== productId))
+  }, [])
+
+  const clear = useCallback(() => setProductIds([]), [])
+
+  return (
+    <CompareContext.Provider value={{ productIds, toggle, remove, clear, isFull: productIds.length >= MAX_COMPARE }}>
+      {children}
+    </CompareContext.Provider>
+  )
+}
+
+export function useCompare() {
+  const ctx = useContext(CompareContext)
+  if (!ctx) throw new Error('useCompare must be used inside CompareProvider')
+  return ctx
+}

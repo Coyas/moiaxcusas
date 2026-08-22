@@ -21,12 +21,25 @@ public class ReviewService {
 
     @Transactional(readOnly = true)
     public Page<ReviewResponse> findByProduct(UUID productId, Pageable pageable) {
-        return reviewRepository.findByProductId(productId, pageable).map(this::toResponse);
+        return reviewRepository.findByProductIdAndApprovedTrue(productId, pageable).map(this::toResponse);
     }
 
     @Transactional(readOnly = true)
     public Page<ReviewResponse> findByUser(UUID userId, Pageable pageable) {
         return reviewRepository.findByUserId(userId, pageable).map(this::toResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ReviewResponse> findPending(Pageable pageable) {
+        return reviewRepository.findByApprovedFalse(pageable).map(this::toResponse);
+    }
+
+    @Transactional
+    public ReviewResponse approve(UUID id) {
+        Review review = reviewRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Review not found"));
+        review.setApproved(true);
+        return toResponse(reviewRepository.save(review));
     }
 
     @Transactional
@@ -60,6 +73,7 @@ public class ReviewService {
     private ReviewResponse toResponse(Review r) {
         return new ReviewResponse(
                 r.getId(), r.getUser().getId(), r.getUser().getName(),
-                r.getRating(), r.getComment(), r.getCreatedAt());
+                r.getRating(), r.getComment(), r.getCreatedAt(),
+                r.isApproved(), r.getProduct().getId(), r.getProduct().getName());
     }
 }

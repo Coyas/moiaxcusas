@@ -11,6 +11,7 @@ const STEPS = [
 export default function OrderStatusTimeline({ history, currentStatus }: { history: OrderStatusHistoryEntry[]; currentStatus: string }) {
   const changedAtByStatus = new Map(history.map(h => [h.status, h.changedAt]))
   const cancelledAt = changedAtByStatus.get('CANCELLED')
+  const refundedAt = changedAtByStatus.get('REFUNDED')
 
   if (cancelledAt) {
     return (
@@ -19,6 +20,18 @@ export default function OrderStatusTimeline({ history, currentStatus }: { histor
         <div>
           <p className="text-sm font-semibold text-red-700">Encomenda cancelada</p>
           <p className="text-xs text-gray-400">{formatDate(cancelledAt)}</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (refundedAt) {
+    return (
+      <div className="flex items-center gap-3">
+        <span className="w-3 h-3 rounded-full bg-gray-500 shrink-0" />
+        <div>
+          <p className="text-sm font-semibold text-gray-700">Encomenda reembolsada</p>
+          <p className="text-xs text-gray-400">{formatDate(refundedAt)}</p>
         </div>
       </div>
     )

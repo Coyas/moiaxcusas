@@ -31,6 +31,10 @@ public class Review {
     @Column(columnDefinition = "TEXT")
     private String comment;
 
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean approved = false;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 

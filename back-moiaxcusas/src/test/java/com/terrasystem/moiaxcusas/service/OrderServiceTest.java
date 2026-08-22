@@ -33,6 +33,7 @@ class OrderServiceTest {
     @Mock private PaymentRepository paymentRepository;
     @Mock private InvoiceService invoiceService;
     @Mock private OrderStatusHistoryRepository orderStatusHistoryRepository;
+    @Mock private OrderNotificationService orderNotificationService;
 
     @InjectMocks
     private OrderService orderService;

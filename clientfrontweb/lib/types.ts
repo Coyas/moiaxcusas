@@ -51,6 +51,17 @@ export interface Order {
   paymentStatus: string | null
   createdAt: string
   statusHistory: OrderStatusHistoryEntry[]
+  trackingNumber: string | null
+  carrier: string | null
+}
+
+export interface ReturnRequest {
+  id: string
+  orderId: string
+  reason: string
+  status: string
+  createdAt: string
+  resolvedAt: string | null
 }
 
 export interface Address {
