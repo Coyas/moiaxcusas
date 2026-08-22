@@ -34,6 +34,16 @@ public class OrderController {
         return ResponseEntity.ok(orderService.findAll(status, pageable));
     }
 
+    @GetMapping("/admin/orders/export")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<byte[]> exportOrders(@RequestParam(required = false) String status) {
+        byte[] csv = orderService.exportCsv(status);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"encomendas.csv\"")
+                .contentType(MediaType.parseMediaType("text/csv"))
+                .body(csv);
+    }
+
     @GetMapping("/orders/{id}")
     public ResponseEntity<OrderResponse> findById(@PathVariable UUID id) {
         return ResponseEntity.ok(orderService.findById(id));

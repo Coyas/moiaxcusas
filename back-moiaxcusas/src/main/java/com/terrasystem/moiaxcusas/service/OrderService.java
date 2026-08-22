@@ -10,6 +10,7 @@ import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -108,6 +109,35 @@ public class OrderService {
         }
         orderNotificationService.statusChanged(saved, newStatus);
         return toResponse(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public byte[] exportCsv(String status) {
+        List<Order> orders = status != null && !status.isBlank()
+                ? orderRepository.findByStatus(OrderStatus.valueOf(status.toUpperCase()), Pageable.unpaged()).getContent()
+                : orderRepository.findAll();
+
+        StringBuilder csv = new StringBuilder("ID,Estado,Total,Pagamento,Data,Itens,Cliente\n");
+        for (Order o : orders) {
+            String paymentStatus = o.getPayment() != null ? o.getPayment().getStatus().name() : "";
+            csv.append(o.getId()).append(',')
+                    .append(o.getStatus()).append(',')
+                    .append(o.getTotal()).append(',')
+                    .append(paymentStatus).append(',')
+                    .append(o.getCreatedAt()).append(',')
+                    .append(o.getItems() != null ? o.getItems().size() : 0).append(',')
+                    .append(csvEscape(o.getUser().getName()))
+                    .append('\n');
+        }
+        return csv.toString().getBytes(StandardCharsets.UTF_8);
+    }
+
+    private String csvEscape(String value) {
+        if (value == null) return "";
+        if (value.contains(",") || value.contains("\"") || value.contains("\n")) {
+            return "\"" + value.replace("\"", "\"\"") + "\"";
+        }
+        return value;
     }
 
     @Transactional

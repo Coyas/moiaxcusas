@@ -6,6 +6,7 @@ import { logout } from '../actions/auth'
 
 const links = [
   { href: '/dashboard',              label: 'Dashboard',    icon: '⬛' },
+  { href: '/dashboard/analytics',    label: 'Analytics',    icon: '📈' },
   { href: '/dashboard/produtos',     label: 'Produtos',     icon: '📦' },
   { href: '/dashboard/categorias',   label: 'Categorias',   icon: '🏷️' },
   { href: '/dashboard/pedidos',      label: 'Pedidos',      icon: '🛒' },

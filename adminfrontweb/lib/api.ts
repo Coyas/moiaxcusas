@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers'
-import type { PageResponse, Product, Category, Order, User, Review, ReturnRequest } from './types'
+import type { PageResponse, Product, Category, Order, User, Review, ReturnRequest, AnalyticsSummary } from './types'
 
 const BASE = process.env.API_URL ?? 'http://localhost:8090'
 
@@ -76,4 +76,9 @@ export async function getPendingReviews(page = 0, size = 20): Promise<PageRespon
 // Returns
 export async function getPendingReturns(page = 0, size = 20): Promise<PageResponse<ReturnRequest>> {
   return get(`/api/admin/returns?page=${page}&size=${size}`)
+}
+
+// Analytics
+export async function getAnalyticsSummary(days = 30, topProductsLimit = 5): Promise<AnalyticsSummary> {
+  return get(`/api/admin/analytics/summary?days=${days}&topProductsLimit=${topProductsLimit}`)
 }

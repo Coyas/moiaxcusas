@@ -11,6 +11,7 @@ export interface Product {
   createdAt: string
   avgRating: number | null
   reviewCount: number | null
+  featured: boolean
 }
 
 export interface Category {

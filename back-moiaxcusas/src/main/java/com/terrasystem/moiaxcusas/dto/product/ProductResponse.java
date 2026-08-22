@@ -17,5 +17,6 @@ public record ProductResponse(
     List<String> imageUrls,
     Instant createdAt,
     Double avgRating,
-    Long reviewCount
+    Long reviewCount,
+    boolean featured
 ) {}

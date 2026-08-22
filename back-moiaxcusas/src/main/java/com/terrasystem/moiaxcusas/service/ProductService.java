@@ -94,6 +94,35 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
+    public List<ProductResponse> findFeatured(int limit) {
+        Specification<Product> spec = Specification.where(hasStatus(ProductStatus.ACTIVE)).and(isFeatured());
+        List<Product> products = productRepository.findAll(spec, PageRequest.of(0, limit)).getContent();
+        return toResponseList(products);
+    }
+
+    @Transactional
+    public ProductResponse setFeatured(UUID id, boolean featured) {
+        Product product = getProduct(id);
+        product.setFeatured(featured);
+        return toResponse(productRepository.save(product));
+    }
+
+    @Transactional
+    public int bulkUpdate(BulkProductUpdateRequest req) {
+        List<Product> products = productRepository.findAllById(req.productIds());
+        ProductStatus newStatus = req.status() != null && !req.status().isBlank()
+                ? ProductStatus.valueOf(req.status().toUpperCase())
+                : null;
+        Category newCategory = req.categoryId() != null ? resolveCategory(req.categoryId()) : null;
+        for (Product product : products) {
+            if (newStatus != null) product.setStatus(newStatus);
+            if (req.categoryId() != null) product.setCategory(newCategory);
+        }
+        productRepository.saveAll(products);
+        return products.size();
+    }
+
+    @Transactional(readOnly = true)
     public List<ProductResponse> toResponseList(List<Product> products) {
         Map<UUID, ReviewRepository.ProductRatingSummary> ratings =
                 ratingsFor(products.stream().map(Product::getId).toList());
@@ -140,6 +169,7 @@ public class ProductService {
                 p.getCategory() != null ? p.getCategory().getName() : null,
                 imageUrls, p.getCreatedAt(),
                 summary != null ? summary.getAvgRating() : null,
-                summary != null ? summary.getReviewCount() : null);
+                summary != null ? summary.getReviewCount() : null,
+                p.isFeatured());
     }
 }

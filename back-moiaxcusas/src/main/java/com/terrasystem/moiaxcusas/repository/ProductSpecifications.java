@@ -31,4 +31,8 @@ public final class ProductSpecifications {
     public static Specification<Product> priceLte(BigDecimal max) {
         return (root, query, cb) -> max == null ? null : cb.lessThanOrEqualTo(root.get("price"), max);
     }
+
+    public static Specification<Product> isFeatured() {
+        return (root, query, cb) -> cb.isTrue(root.get("featured"));
+    }
 }

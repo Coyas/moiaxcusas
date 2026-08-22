@@ -65,6 +65,10 @@ export async function getProduct(id: string): Promise<Product> {
   return get(`/api/products/${id}`)
 }
 
+export async function getFeaturedProducts(limit = 8): Promise<Product[]> {
+  return get(`/api/products/featured?limit=${limit}`)
+}
+
 export async function getCategories(): Promise<Category[]> {
   return get('/api/categories')
 }

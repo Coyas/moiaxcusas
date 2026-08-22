@@ -9,6 +9,7 @@ export interface Product {
   categoryName: string | null
   imageUrls: string[]
   createdAt: string
+  featured: boolean
 }
 
 export interface Category {
@@ -66,6 +67,24 @@ export interface User {
   phone: string | null
   role: string
   createdAt: string
+}
+
+export interface DailyRevenuePoint {
+  day: string
+  revenue: number
+  orderCount: number
+}
+
+export interface TopProduct {
+  productId: string
+  productName: string
+  unitsSold: number
+  revenue: number
+}
+
+export interface AnalyticsSummary {
+  dailyRevenue: DailyRevenuePoint[]
+  topProducts: TopProduct[]
 }
 
 export interface PageResponse<T> {

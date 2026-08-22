@@ -74,3 +74,32 @@ export async function deleteProduct(id: string) {
   })
   revalidatePath('/dashboard/produtos')
 }
+
+export async function toggleFeatured(id: string, featured: boolean) {
+  const token = await getToken()
+  await fetch(`${BASE}/api/products/${id}/featured?featured=${featured}`, {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  revalidatePath('/dashboard/produtos')
+}
+
+export async function bulkUpdateProducts(
+  productIds: string[],
+  updates: { status?: string; categoryId?: string }
+): Promise<{ error?: string; ok?: boolean }> {
+  const token = await getToken()
+  const res = await fetch(`${BASE}/api/products/bulk-update`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ productIds, ...updates }),
+  })
+
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}))
+    return { error: data.message ?? 'Erro ao atualizar produtos' }
+  }
+
+  revalidatePath('/dashboard/produtos')
+  return { ok: true }
+}

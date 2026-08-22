@@ -57,10 +57,10 @@ _Necessário antes de considerar a plataforma funcional para utilizadores reais.
 
 ### Funcionalidades de admin
 
-- [ ] **Analytics com gráficos** — receita por período, encomendas por dia/semana, produtos mais vendidos (ex: Recharts ou Chart.js)
-- [ ] **Operações em massa** — selecionar vários produtos e mudar estado/categoria de uma vez
-- [ ] **Exportar encomendas** — download CSV/Excel da lista de encomendas
-- [ ] **Gestão de banners/destaques** — definir quais produtos aparecem na homepage em destaque
+- [x] **Analytics com gráficos** — `/dashboard/analytics`: receita por dia (gráfico de área com tooltip), produtos mais vendidos, KPIs, filtro 7/30/90 dias (SVG nativo, sem dependência extra)
+- [x] **Operações em massa** — seleção de produtos em `/dashboard/produtos` com mudança de estado/categoria em lote (`POST /api/products/bulk-update`)
+- [x] **Exportar encomendas** — botão "Exportar CSV" em `/dashboard/pedidos` (`GET /api/admin/orders/export`, respeita o filtro de estado)
+- [x] **Gestão de banners/destaques** — flag `featured` no produto (V7), toggle ⭐ na lista de produtos, secção "Em destaque" da homepage usa `GET /api/products/featured` (com fallback para os mais recentes se nada estiver marcado)
 
 ### Produto
 

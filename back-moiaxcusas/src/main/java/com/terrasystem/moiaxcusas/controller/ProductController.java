@@ -9,6 +9,7 @@ import org.springframework.http.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -44,6 +45,11 @@ public class ProductController {
         return ResponseEntity.ok(productService.findByCategory(categoryId, minPrice, maxPrice, pageable));
     }
 
+    @GetMapping("/featured")
+    public ResponseEntity<List<ProductResponse>> findFeatured(@RequestParam(defaultValue = "8") int limit) {
+        return ResponseEntity.ok(productService.findFeatured(limit));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<ProductResponse> findById(@PathVariable UUID id) {
         return ResponseEntity.ok(productService.findById(id));
@@ -65,6 +71,19 @@ public class ProductController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
         productService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{id}/featured")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ProductResponse> setFeatured(@PathVariable UUID id, @RequestParam boolean featured) {
+        return ResponseEntity.ok(productService.setFeatured(id, featured));
+    }
+
+    @PostMapping("/bulk-update")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> bulkUpdate(@Valid @RequestBody BulkProductUpdateRequest req) {
+        productService.bulkUpdate(req);
         return ResponseEntity.noContent().build();
     }
 }

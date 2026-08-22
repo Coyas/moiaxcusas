@@ -22,7 +22,15 @@ export default async function PedidosPage({
           <h1 className="text-2xl font-bold text-gray-900">Pedidos</h1>
           <p className="text-gray-500 text-sm mt-0.5">{data.totalElements} pedidos no total</p>
         </div>
-        <StatusFilter defaultValue={status ?? ''} />
+        <div className="flex items-center gap-3">
+          <a
+            href={status ? `/dashboard/pedidos/export?status=${encodeURIComponent(status)}` : '/dashboard/pedidos/export'}
+            className="px-3 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 text-sm font-medium rounded-lg transition-colors"
+          >
+            Exportar CSV
+          </a>
+          <StatusFilter defaultValue={status ?? ''} />
+        </div>
       </div>
 
       <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">

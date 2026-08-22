@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { getProducts, getCategories } from '@/lib/api'
+import { getProducts, getFeaturedProducts, getCategories } from '@/lib/api'
 import ProductCard from './components/ProductCard'
 import SearchInput from './components/SearchInput'
 import type { Category } from '@/lib/types'
@@ -60,10 +60,14 @@ const PERKS = [
 ]
 
 export default async function HomePage() {
-  const [productsPage, categories] = await Promise.all([
-    getProducts(0, 8).catch(() => ({ content: [], totalPages: 0, totalElements: 0, number: 0, size: 8 })),
+  const [featured, categories] = await Promise.all([
+    getFeaturedProducts(8).catch(() => []),
     getCategories().catch(() => [] as Category[]),
   ])
+
+  const featuredProducts = featured.length > 0
+    ? featured
+    : await getProducts(0, 8).then(p => p.content).catch(() => [])
 
   const rootCategories = categories.filter(c => !c.parentId)
 
@@ -185,9 +189,9 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        {productsPage.content.length > 0 ? (
+        {featuredProducts.length > 0 ? (
           <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
-            {productsPage.content.map(product => (
+            {featuredProducts.map(product => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
