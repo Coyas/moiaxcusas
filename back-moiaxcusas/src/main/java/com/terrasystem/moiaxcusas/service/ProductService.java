@@ -25,6 +25,7 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
     private final ReviewRepository reviewRepository;
+    private final ProductVariantRepository productVariantRepository;
 
     @Transactional(readOnly = true)
     public Page<ProductResponse> findAll(BigDecimal minPrice, BigDecimal maxPrice, Pageable pageable) {
@@ -59,7 +60,8 @@ public class ProductService {
     public ProductResponse findById(UUID id) {
         Product product = getProduct(id);
         Map<UUID, ReviewRepository.ProductRatingSummary> ratings = ratingsFor(List.of(product.getId()));
-        return toResponse(product, ratings);
+        Map<UUID, List<VariantResponse>> variants = variantsFor(List.of(product.getId()));
+        return toResponse(product, ratings, variants);
     }
 
     @Transactional
@@ -124,9 +126,51 @@ public class ProductService {
 
     @Transactional(readOnly = true)
     public List<ProductResponse> toResponseList(List<Product> products) {
-        Map<UUID, ReviewRepository.ProductRatingSummary> ratings =
-                ratingsFor(products.stream().map(Product::getId).toList());
-        return products.stream().map(p -> toResponse(p, ratings)).toList();
+        List<UUID> ids = products.stream().map(Product::getId).toList();
+        Map<UUID, ReviewRepository.ProductRatingSummary> ratings = ratingsFor(ids);
+        Map<UUID, List<VariantResponse>> variants = variantsFor(ids);
+        return products.stream().map(p -> toResponse(p, ratings, variants)).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<VariantResponse> findVariants(UUID productId) {
+        return productVariantRepository.findByProductId(productId).stream().map(this::toVariantResponse).toList();
+    }
+
+    @Transactional
+    public VariantResponse addVariant(UUID productId, VariantRequest req) {
+        Product product = getProduct(productId);
+        ProductVariant variant = ProductVariant.builder()
+                .product(product)
+                .name(req.name())
+                .priceOverride(req.priceOverride())
+                .stock(req.stock())
+                .build();
+        return toVariantResponse(productVariantRepository.save(variant));
+    }
+
+    @Transactional
+    public VariantResponse updateVariant(UUID productId, UUID variantId, VariantRequest req) {
+        ProductVariant variant = getVariant(productId, variantId);
+        variant.setName(req.name());
+        variant.setPriceOverride(req.priceOverride());
+        variant.setStock(req.stock());
+        return toVariantResponse(productVariantRepository.save(variant));
+    }
+
+    @Transactional
+    public void deleteVariant(UUID productId, UUID variantId) {
+        ProductVariant variant = getVariant(productId, variantId);
+        productVariantRepository.delete(variant);
+    }
+
+    private ProductVariant getVariant(UUID productId, UUID variantId) {
+        ProductVariant variant = productVariantRepository.findById(variantId)
+                .orElseThrow(() -> new ResourceNotFoundException("Variant not found"));
+        if (!variant.getProduct().getId().equals(productId)) {
+            throw new ResourceNotFoundException("Variant not found");
+        }
+        return variant;
     }
 
     private Category resolveCategory(UUID categoryId) {
@@ -141,9 +185,10 @@ public class ProductService {
     }
 
     private Page<ProductResponse> toResponsePage(Page<Product> page) {
-        Map<UUID, ReviewRepository.ProductRatingSummary> ratings =
-                ratingsFor(page.getContent().stream().map(Product::getId).toList());
-        return page.map(p -> toResponse(p, ratings));
+        List<UUID> ids = page.getContent().stream().map(Product::getId).toList();
+        Map<UUID, ReviewRepository.ProductRatingSummary> ratings = ratingsFor(ids);
+        Map<UUID, List<VariantResponse>> variants = variantsFor(ids);
+        return page.map(p -> toResponse(p, ratings, variants));
     }
 
     private Map<UUID, ReviewRepository.ProductRatingSummary> ratingsFor(List<UUID> productIds) {
@@ -153,11 +198,26 @@ public class ProductService {
                         ReviewRepository.ProductRatingSummary::getProductId, Function.identity()));
     }
 
-    private ProductResponse toResponse(Product p) {
-        return toResponse(p, Map.of());
+    private Map<UUID, List<VariantResponse>> variantsFor(List<UUID> productIds) {
+        if (productIds.isEmpty()) return Map.of();
+        return productVariantRepository.findByProductIdIn(productIds).stream()
+                .collect(java.util.stream.Collectors.groupingBy(
+                        v -> v.getProduct().getId(),
+                        java.util.stream.Collectors.mapping(this::toVariantResponse, java.util.stream.Collectors.toList())));
     }
 
-    private ProductResponse toResponse(Product p, Map<UUID, ReviewRepository.ProductRatingSummary> ratings) {
+    private VariantResponse toVariantResponse(ProductVariant v) {
+        return new VariantResponse(v.getId(), v.getName(), v.getPriceOverride(), v.getStock());
+    }
+
+    private ProductResponse toResponse(Product p) {
+        return toResponse(p, Map.of(), Map.of());
+    }
+
+    private ProductResponse toResponse(
+            Product p,
+            Map<UUID, ReviewRepository.ProductRatingSummary> ratings,
+            Map<UUID, List<VariantResponse>> variants) {
         List<String> imageUrls = p.getImages() != null
                 ? p.getImages().stream().map(ProductImage::getUrl).toList()
                 : List.of();
@@ -170,6 +230,7 @@ public class ProductService {
                 imageUrls, p.getCreatedAt(),
                 summary != null ? summary.getAvgRating() : null,
                 summary != null ? summary.getReviewCount() : null,
-                p.isFeatured());
+                p.isFeatured(),
+                variants.getOrDefault(p.getId(), List.of()));
     }
 }

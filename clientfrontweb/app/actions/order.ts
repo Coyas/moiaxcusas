@@ -7,8 +7,29 @@ const BASE = process.env.API_URL ?? 'http://localhost:8090'
 
 interface CreateOrderData {
   addressId: string
-  items: { productId: string; quantity: number }[]
+  items: { productId: string; quantity: number; variantId?: string }[]
   paymentMethod: string
+  couponCode?: string
+}
+
+export async function validateCoupon(code: string, subtotal: number): Promise<{ error?: string; discountAmount?: number; newTotal?: number }> {
+  const store = await cookies()
+  const token = store.get('token')?.value
+  if (!token) return { error: 'Não autenticado' }
+
+  const res = await fetch(`${BASE}/api/coupons/validate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ code, subtotal }),
+  })
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    return { error: body.message ?? 'Cupão inválido' }
+  }
+
+  const data = await res.json()
+  return { discountAmount: data.discountAmount, newTotal: data.newTotal }
 }
 
 export async function createOrder(data: CreateOrderData): Promise<{ error?: string; orderId?: string }> {

@@ -6,8 +6,8 @@ import type { CartItem } from '@/lib/types'
 interface CartContextValue {
   items: CartItem[]
   addItem: (item: CartItem) => void
-  removeItem: (productId: string) => void
-  updateQty: (productId: string, qty: number) => void
+  removeItem: (productId: string, variantId?: string) => void
+  updateQty: (productId: string, qty: number, variantId?: string) => void
   clear: () => void
   total: number
   count: number
@@ -31,25 +31,29 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const addItem = useCallback((item: CartItem) => {
     setItems(prev => {
-      const existing = prev.find(i => i.productId === item.productId)
+      const existing = prev.find(i => i.productId === item.productId && i.variantId === item.variantId)
       if (existing) {
         return prev.map(i =>
-          i.productId === item.productId ? { ...i, quantity: i.quantity + item.quantity } : i
+          i.productId === item.productId && i.variantId === item.variantId
+            ? { ...i, quantity: i.quantity + item.quantity }
+            : i
         )
       }
       return [...prev, item]
     })
   }, [])
 
-  const removeItem = useCallback((productId: string) => {
-    setItems(prev => prev.filter(i => i.productId !== productId))
+  const removeItem = useCallback((productId: string, variantId?: string) => {
+    setItems(prev => prev.filter(i => !(i.productId === productId && i.variantId === variantId)))
   }, [])
 
-  const updateQty = useCallback((productId: string, qty: number) => {
+  const updateQty = useCallback((productId: string, qty: number, variantId?: string) => {
     if (qty <= 0) {
-      setItems(prev => prev.filter(i => i.productId !== productId))
+      setItems(prev => prev.filter(i => !(i.productId === productId && i.variantId === variantId)))
     } else {
-      setItems(prev => prev.map(i => i.productId === productId ? { ...i, quantity: qty } : i))
+      setItems(prev => prev.map(i =>
+        i.productId === productId && i.variantId === variantId ? { ...i, quantity: qty } : i
+      ))
     }
   }, [])
 

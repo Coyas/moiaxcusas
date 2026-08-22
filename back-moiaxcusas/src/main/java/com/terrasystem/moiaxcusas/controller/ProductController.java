@@ -86,4 +86,29 @@ public class ProductController {
         productService.bulkUpdate(req);
         return ResponseEntity.noContent().build();
     }
+
+    @GetMapping("/{id}/variants")
+    public ResponseEntity<List<VariantResponse>> findVariants(@PathVariable UUID id) {
+        return ResponseEntity.ok(productService.findVariants(id));
+    }
+
+    @PostMapping("/{id}/variants")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<VariantResponse> addVariant(@PathVariable UUID id, @Valid @RequestBody VariantRequest req) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(productService.addVariant(id, req));
+    }
+
+    @PutMapping("/{id}/variants/{variantId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<VariantResponse> updateVariant(
+            @PathVariable UUID id, @PathVariable UUID variantId, @Valid @RequestBody VariantRequest req) {
+        return ResponseEntity.ok(productService.updateVariant(id, variantId, req));
+    }
+
+    @DeleteMapping("/{id}/variants/{variantId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> deleteVariant(@PathVariable UUID id, @PathVariable UUID variantId) {
+        productService.deleteVariant(id, variantId);
+        return ResponseEntity.noContent().build();
+    }
 }

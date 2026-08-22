@@ -64,9 +64,9 @@ _Necessário antes de considerar a plataforma funcional para utilizadores reais.
 
 ### Produto
 
-- [ ] **Variantes de produto** — tamanho, cor, etc. (requer alterações no schema da BD e na UI)
-- [ ] **Códigos de desconto / cupões** — criar cupões com percentagem ou valor fixo
-- [ ] **SEO** — meta tags dinâmicas por produto (`generateMetadata` no Next.js), Open Graph para partilha em redes sociais
+- [x] **Variantes de produto** — tabela `product_variants` (V9, nome + preço opcional + stock próprios), gestão no admin (`/dashboard/produtos/{id}`), seletor na ficha do produto e no carrinho/checkout; decremento de stock e preço usam a variante quando escolhida
+- [x] **Códigos de desconto / cupões** — `coupons` (V8): percentagem ou valor fixo, usos máximos, validade; aplicação no checkout com preview antes de confirmar; gestão em `/dashboard/cupoes`
+- [x] **SEO** — `generateMetadata` na ficha do produto (título, descrição, Open Graph/Twitter card) e na listagem (título por categoria/pesquisa); `metadataBase` configurado no layout raiz
 
 ### Plataforma
 

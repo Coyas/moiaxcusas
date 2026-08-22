@@ -66,7 +66,10 @@ export default async function PedidoDetailPage({
             <tbody className="divide-y divide-gray-50">
               {order.items.map((item, i) => (
                 <tr key={i}>
-                  <td className="px-4 py-3 font-medium text-gray-900">{item.productName}</td>
+                  <td className="px-4 py-3 font-medium text-gray-900">
+                    {item.productName}
+                    {item.variantName && <span className="block text-xs font-normal text-gray-400">{item.variantName}</span>}
+                  </td>
                   <td className="px-4 py-3 text-right text-gray-700">{item.quantity}</td>
                   <td className="px-4 py-3 text-right text-gray-700">{formatPrice(item.unitPrice)}</td>
                   <td className="px-4 py-3 text-right font-semibold text-gray-900">{formatPrice(item.unitPrice * item.quantity)}</td>

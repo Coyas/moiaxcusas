@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { updateProduct } from '../../../actions/product'
 import ImageUpload from '../../../components/ImageUpload'
+import VariantManager from '../../../components/VariantManager'
 
 interface Category { id: string; name: string; slug: string; parentId: string | null; children: Category[] }
 interface Product { id: string; name: string; description: string | null; price: number; stock: number; categoryId: string | null }
@@ -116,6 +117,7 @@ export default function EditarProdutoPage({ params }: { params: Promise<{ id: st
       </div>
 
       {id && <ImageUpload productId={id} />}
+      {id && <VariantManager productId={id} />}
     </div>
   )
 }

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { cookies } from 'next/headers'
+import type { Metadata } from 'next'
 import { getProduct, getProductReviews } from '@/lib/api'
 import { getWishlist } from '@/app/actions/wishlist'
 import { formatPrice, formatDate } from '@/lib/utils'
@@ -12,6 +13,35 @@ import ImageGallery from '../../components/ImageGallery'
 
 interface Props {
   params: Promise<{ id: string }>
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params
+  const product = await getProduct(id).catch(() => null)
+  if (!product) return { title: 'Produto não encontrado — MoiaxCusas' }
+
+  const title = `${product.name} — MoiaxCusas`
+  const description = product.description
+    ? product.description.slice(0, 160)
+    : `Compra ${product.name} por ${formatPrice(product.price)} na MoiaxCusas.`
+  const imageUrl = product.imageUrls?.[0]
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: 'website',
+      images: imageUrl ? [{ url: imageUrl }] : undefined,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: imageUrl ? [imageUrl] : undefined,
+    },
+  }
 }
 
 export default async function ProductDetailPage({ params }: Props) {

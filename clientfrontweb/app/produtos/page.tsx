@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import { getProducts, getProductsByCategory, getCategories, searchProducts } from '@/lib/api'
 import ProductCard from '../components/ProductCard'
 import SearchInput from '../components/SearchInput'
@@ -8,6 +9,18 @@ import type { Category } from '@/lib/types'
 
 interface Props {
   searchParams: Promise<{ page?: string; categoria?: string; q?: string; sort?: string; minPrice?: string; maxPrice?: string }>
+}
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const { categoria, q } = await searchParams
+  if (q) return { title: `Resultados para "${q}" — MoiaxCusas` }
+  if (categoria) {
+    const categories = await getCategories().catch(() => [] as Category[])
+    const flatten = (cats: Category[]): Category[] => cats.flatMap(c => [c, ...flatten(c.children ?? [])])
+    const name = flatten(categories).find(c => c.id === categoria)?.name
+    if (name) return { title: `${name} — MoiaxCusas` }
+  }
+  return { title: 'Todos os produtos — MoiaxCusas' }
 }
 
 function CategoryTree({ categories, selected }: { categories: Category[]; selected?: string }) {

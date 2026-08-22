@@ -28,7 +28,7 @@ export default function CarrinhoPage() {
         {/* Items */}
         <div className="lg:col-span-2 space-y-4">
           {items.map(item => (
-            <div key={item.productId} className="bg-white rounded-2xl border border-[var(--color-border)] p-4 flex gap-4">
+            <div key={`${item.productId}-${item.variantId ?? ''}`} className="bg-white rounded-2xl border border-[var(--color-border)] p-4 flex gap-4">
               <div className="relative w-20 h-20 flex-shrink-0 rounded-xl overflow-hidden bg-gray-50">
                 {item.imageUrl ? (
                   <Image src={item.imageUrl} alt={item.name} fill className="object-cover" sizes="80px" />
@@ -46,24 +46,25 @@ export default function CarrinhoPage() {
                 <Link href={`/produtos/${item.productId}`} className="font-semibold text-gray-900 hover:text-[var(--color-brand)] transition-colors line-clamp-2 text-sm">
                   {item.name}
                 </Link>
+                {item.variantName && <p className="text-xs text-gray-400 mt-0.5">{item.variantName}</p>}
                 <p className="text-[var(--color-brand)] font-bold mt-1">{formatPrice(item.price)}</p>
 
                 <div className="flex items-center gap-2 mt-3">
                   <button
-                    onClick={() => updateQty(item.productId, item.quantity - 1)}
+                    onClick={() => updateQty(item.productId, item.quantity - 1, item.variantId)}
                     className="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center text-gray-600 hover:border-[var(--color-brand)] hover:text-[var(--color-brand)] transition-colors text-lg font-medium"
                   >
                     −
                   </button>
                   <span className="w-8 text-center text-sm font-semibold">{item.quantity}</span>
                   <button
-                    onClick={() => updateQty(item.productId, item.quantity + 1)}
+                    onClick={() => updateQty(item.productId, item.quantity + 1, item.variantId)}
                     className="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center text-gray-600 hover:border-[var(--color-brand)] hover:text-[var(--color-brand)] transition-colors text-lg font-medium"
                   >
                     +
                   </button>
                   <button
-                    onClick={() => removeItem(item.productId)}
+                    onClick={() => removeItem(item.productId, item.variantId)}
                     className="ml-auto text-xs text-gray-400 hover:text-red-500 transition-colors"
                   >
                     Remover
@@ -85,8 +86,8 @@ export default function CarrinhoPage() {
 
             <div className="space-y-3 text-sm mb-6">
               {items.map(item => (
-                <div key={item.productId} className="flex justify-between text-gray-600">
-                  <span className="truncate pr-2">{item.name} × {item.quantity}</span>
+                <div key={`${item.productId}-${item.variantId ?? ''}`} className="flex justify-between text-gray-600">
+                  <span className="truncate pr-2">{item.name}{item.variantName ? ` (${item.variantName})` : ''} × {item.quantity}</span>
                   <span className="font-medium flex-shrink-0">{formatPrice(item.price * item.quantity)}</span>
                 </div>
               ))}

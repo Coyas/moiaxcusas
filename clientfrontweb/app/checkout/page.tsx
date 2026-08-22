@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useCart } from '@/app/providers'
-import { createOrder } from '@/app/actions/order'
+import { createOrder, validateCoupon } from '@/app/actions/order'
 import { getAddresses, addAddress } from '@/app/actions/address'
 import { formatPrice } from '@/lib/utils'
 import type { Address } from '@/lib/types'
@@ -19,6 +19,33 @@ export default function CheckoutPage() {
   const [error, setError] = useState<string | null>(null)
   const [showAddAddress, setShowAddAddress] = useState(false)
   const [newAddress, setNewAddress] = useState({ street: '', city: '', country: 'Portugal', zipCode: '' })
+
+  const [couponInput, setCouponInput] = useState('')
+  const [coupon, setCoupon] = useState<{ code: string; discountAmount: number } | null>(null)
+  const [couponError, setCouponError] = useState<string | null>(null)
+  const [couponPending, setCouponPending] = useState(false)
+
+  const finalTotal = coupon ? Math.max(0, total - coupon.discountAmount) : total
+
+  async function handleApplyCoupon() {
+    if (!couponInput.trim()) return
+    setCouponPending(true)
+    setCouponError(null)
+    const result = await validateCoupon(couponInput.trim().toUpperCase(), total)
+    setCouponPending(false)
+    if (result.error || result.discountAmount == null) {
+      setCouponError(result.error ?? 'Cupão inválido')
+      setCoupon(null)
+      return
+    }
+    setCoupon({ code: couponInput.trim().toUpperCase(), discountAmount: result.discountAmount })
+  }
+
+  function handleRemoveCoupon() {
+    setCoupon(null)
+    setCouponInput('')
+    setCouponError(null)
+  }
 
   useEffect(() => {
     async function loadAddresses() {
@@ -62,8 +89,9 @@ export default function CheckoutPage() {
 
     const result = await createOrder({
       addressId: selectedAddress,
-      items: items.map(i => ({ productId: i.productId, quantity: i.quantity })),
+      items: items.map(i => ({ productId: i.productId, quantity: i.quantity, variantId: i.variantId })),
       paymentMethod,
+      couponCode: coupon?.code,
     })
 
     setLoading(false)
@@ -223,17 +251,58 @@ export default function CheckoutPage() {
 
               <div className="space-y-2 text-sm mb-4">
                 {items.map(item => (
-                  <div key={item.productId} className="flex justify-between text-gray-600">
-                    <span className="truncate pr-2">{item.name} × {item.quantity}</span>
+                  <div key={`${item.productId}-${item.variantId ?? ''}`} className="flex justify-between text-gray-600">
+                    <span className="truncate pr-2">{item.name}{item.variantName ? ` (${item.variantName})` : ''} × {item.quantity}</span>
                     <span className="font-medium flex-shrink-0">{formatPrice(item.price * item.quantity)}</span>
                   </div>
                 ))}
               </div>
 
-              <div className="border-t border-[var(--color-border)] pt-3 mb-6">
-                <div className="flex justify-between font-bold text-gray-900">
-                  <span>Total</span>
+              {/* Coupon */}
+              <div className="border-t border-[var(--color-border)] pt-4 mb-4">
+                {coupon ? (
+                  <div className="flex items-center justify-between text-sm mb-1">
+                    <span className="text-green-700 font-medium">Cupão {coupon.code} aplicado</span>
+                    <button type="button" onClick={handleRemoveCoupon} className="text-gray-400 hover:text-red-500 text-xs">
+                      Remover
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={couponInput}
+                      onChange={e => setCouponInput(e.target.value)}
+                      placeholder="Código de desconto"
+                      className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-[var(--color-border)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleApplyCoupon}
+                      disabled={couponPending || !couponInput.trim()}
+                      className="px-4 py-2 bg-gray-100 hover:bg-gray-200 disabled:opacity-60 text-gray-700 text-sm font-medium rounded-lg transition-colors whitespace-nowrap"
+                    >
+                      {couponPending ? 'A validar…' : 'Aplicar'}
+                    </button>
+                  </div>
+                )}
+                {couponError && <p className="text-xs text-red-600 mt-1.5">{couponError}</p>}
+              </div>
+
+              <div className="border-t border-[var(--color-border)] pt-3 mb-6 space-y-1.5">
+                <div className="flex justify-between text-sm text-gray-500">
+                  <span>Subtotal</span>
                   <span>{formatPrice(total)}</span>
+                </div>
+                {coupon && (
+                  <div className="flex justify-between text-sm text-green-700">
+                    <span>Desconto</span>
+                    <span>-{formatPrice(coupon.discountAmount)}</span>
+                  </div>
+                )}
+                <div className="flex justify-between font-bold text-gray-900 pt-1">
+                  <span>Total</span>
+                  <span>{formatPrice(finalTotal)}</span>
                 </div>
               </div>
 

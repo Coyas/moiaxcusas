@@ -34,6 +34,8 @@ class OrderServiceTest {
     @Mock private InvoiceService invoiceService;
     @Mock private OrderStatusHistoryRepository orderStatusHistoryRepository;
     @Mock private OrderNotificationService orderNotificationService;
+    @Mock private CouponService couponService;
+    @Mock private ProductVariantRepository productVariantRepository;
 
     @InjectMocks
     private OrderService orderService;
@@ -55,7 +57,7 @@ class OrderServiceTest {
         when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
         when(paymentRepository.save(any(Payment.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        CreateOrderRequest req = new CreateOrderRequest(addressId, List.of(new OrderItemRequest(productId, 2)), "CARD");
+        CreateOrderRequest req = new CreateOrderRequest(addressId, List.of(new OrderItemRequest(productId, 2, null)), "CARD", null);
         OrderResponse response = orderService.create(userId, req);
 
         assertThat(response.total()).isEqualByComparingTo("378.00");
@@ -78,7 +80,7 @@ class OrderServiceTest {
         when(productRepository.findById(productId)).thenReturn(Optional.of(product));
         when(productRepository.decrementStock(productId, 5)).thenReturn(0);
 
-        CreateOrderRequest req = new CreateOrderRequest(addressId, List.of(new OrderItemRequest(productId, 5)), "CARD");
+        CreateOrderRequest req = new CreateOrderRequest(addressId, List.of(new OrderItemRequest(productId, 5, null)), "CARD", null);
 
         assertThatThrownBy(() -> orderService.create(userId, req))
                 .isInstanceOf(BusinessException.class)

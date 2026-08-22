@@ -27,6 +27,8 @@ public class OrderService {
     private final InvoiceService invoiceService;
     private final OrderStatusHistoryRepository orderStatusHistoryRepository;
     private final OrderNotificationService orderNotificationService;
+    private final CouponService couponService;
+    private final ProductVariantRepository productVariantRepository;
 
     @Transactional(readOnly = true)
     public Page<OrderResponse> findByUser(UUID userId, Pageable pageable) {
@@ -65,22 +67,48 @@ public class OrderService {
         for (OrderItemRequest itemReq : req.items()) {
             Product product = productRepository.findById(itemReq.productId())
                     .orElseThrow(() -> new ResourceNotFoundException("Product not found: " + itemReq.productId()));
-            int updated = productRepository.decrementStock(product.getId(), itemReq.quantity());
-            if (updated == 0) {
-                throw new BusinessException("Stock insuficiente para: " + product.getName());
+
+            ProductVariant variant = null;
+            BigDecimal unitPrice = product.getPrice();
+            if (itemReq.variantId() != null) {
+                variant = productVariantRepository.findById(itemReq.variantId())
+                        .orElseThrow(() -> new ResourceNotFoundException("Variant not found: " + itemReq.variantId()));
+                if (!variant.getProduct().getId().equals(product.getId())) {
+                    throw new BusinessException("Variante não pertence a este produto");
+                }
+                int updated = productVariantRepository.decrementStock(variant.getId(), itemReq.quantity());
+                if (updated == 0) {
+                    throw new BusinessException("Stock insuficiente para: " + product.getName() + " (" + variant.getName() + ")");
+                }
+                if (variant.getPriceOverride() != null) unitPrice = variant.getPriceOverride();
+            } else {
+                int updated = productRepository.decrementStock(product.getId(), itemReq.quantity());
+                if (updated == 0) {
+                    throw new BusinessException("Stock insuficiente para: " + product.getName());
+                }
             }
 
             OrderItem item = new OrderItem();
             item.setOrder(order);
             item.setProduct(product);
+            item.setVariant(variant);
+            item.setVariantName(variant != null ? variant.getName() : null);
             item.setQuantity(itemReq.quantity());
-            item.setUnitPrice(product.getPrice());
+            item.setUnitPrice(unitPrice);
             items.add(item);
 
-            total = total.add(product.getPrice().multiply(BigDecimal.valueOf(itemReq.quantity())));
+            total = total.add(unitPrice.multiply(BigDecimal.valueOf(itemReq.quantity())));
         }
 
-        order.setTotal(total);
+        BigDecimal finalTotal = total;
+        if (req.couponCode() != null && !req.couponCode().isBlank()) {
+            BigDecimal discount = couponService.redeem(req.couponCode(), total);
+            order.setCouponCode(req.couponCode().toUpperCase());
+            order.setDiscountAmount(discount);
+            finalTotal = total.subtract(discount);
+        }
+
+        order.setTotal(finalTotal);
         order.setItems(items);
         Order saved = orderRepository.save(order);
         recordStatusChange(saved, OrderStatus.PENDING);
@@ -88,7 +116,7 @@ public class OrderService {
         Payment payment = new Payment();
         payment.setOrder(saved);
         payment.setMethod(PaymentMethod.valueOf(req.paymentMethod().toUpperCase()));
-        payment.setAmount(total);
+        payment.setAmount(finalTotal);
         payment.setStatus(PaymentStatus.PENDING);
         Payment savedPayment = paymentRepository.save(payment);
 
@@ -164,7 +192,8 @@ public class OrderService {
                     i.getProduct().getId(),
                     i.getProduct().getName(),
                     i.getQuantity(),
-                    i.getUnitPrice())).toList()
+                    i.getUnitPrice(),
+                    i.getVariantName())).toList()
                 : List.of();
         String paymentStatus = o.getPayment() != null ? o.getPayment().getStatus().name() : null;
         List<OrderStatusHistoryResponse> history = orderStatusHistoryRepository
@@ -175,6 +204,7 @@ public class OrderService {
                 o.getId(), o.getStatus().name(), o.getTotal(),
                 o.getAddress() != null ? o.getAddress().getId() : null,
                 items, paymentStatus, o.getCreatedAt(), history,
-                o.getTrackingNumber(), o.getCarrier());
+                o.getTrackingNumber(), o.getCarrier(),
+                o.getCouponCode(), o.getDiscountAmount());
     }
 }

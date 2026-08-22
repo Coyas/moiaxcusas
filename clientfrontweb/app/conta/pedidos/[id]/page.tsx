@@ -86,6 +86,7 @@ export default async function PedidoDetailPage({ params }: Props) {
                 >
                   {item.productName}
                 </Link>
+                {item.variantName && <p className="text-xs text-gray-400 mt-0.5">{item.variantName}</p>}
                 <p className="text-xs text-gray-500 mt-0.5">
                   {item.quantity} × {formatPrice(item.unitPrice)}
                 </p>
@@ -96,9 +97,23 @@ export default async function PedidoDetailPage({ params }: Props) {
             </div>
           ))}
         </div>
-        <div className="px-6 py-4 border-t border-gray-100 bg-gray-50 flex justify-between items-center">
-          <span className="font-bold text-gray-900">Total</span>
-          <span className="font-bold text-xl text-gray-900">{formatPrice(order.total)}</span>
+        <div className="px-6 py-4 border-t border-gray-100 bg-gray-50 space-y-1.5">
+          {order.discountAmount > 0 && (
+            <>
+              <div className="flex justify-between items-center text-sm text-gray-500">
+                <span>Subtotal</span>
+                <span>{formatPrice(order.total + order.discountAmount)}</span>
+              </div>
+              <div className="flex justify-between items-center text-sm text-green-700">
+                <span>Desconto {order.couponCode ? `(${order.couponCode})` : ''}</span>
+                <span>-{formatPrice(order.discountAmount)}</span>
+              </div>
+            </>
+          )}
+          <div className="flex justify-between items-center pt-1">
+            <span className="font-bold text-gray-900">Total</span>
+            <span className="font-bold text-xl text-gray-900">{formatPrice(order.total)}</span>
+          </div>
         </div>
       </div>
 

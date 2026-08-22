@@ -12,6 +12,14 @@ export interface Product {
   avgRating: number | null
   reviewCount: number | null
   featured: boolean
+  variants: ProductVariant[]
+}
+
+export interface ProductVariant {
+  id: string
+  name: string
+  priceOverride: number | null
+  stock: number
 }
 
 export interface Category {
@@ -36,6 +44,7 @@ export interface OrderItem {
   productName: string
   quantity: number
   unitPrice: number
+  variantName: string | null
 }
 
 export interface OrderStatusHistoryEntry {
@@ -54,6 +63,8 @@ export interface Order {
   statusHistory: OrderStatusHistoryEntry[]
   trackingNumber: string | null
   carrier: string | null
+  couponCode: string | null
+  discountAmount: number
 }
 
 export interface ReturnRequest {
@@ -80,6 +91,8 @@ export interface CartItem {
   price: number
   quantity: number
   imageUrl?: string
+  variantId?: string
+  variantName?: string
 }
 
 export interface PageResponse<T> {

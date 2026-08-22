@@ -15,5 +15,7 @@ public record OrderResponse(
     Instant createdAt,
     List<OrderStatusHistoryResponse> statusHistory,
     String trackingNumber,
-    String carrier
+    String carrier,
+    String couponCode,
+    BigDecimal discountAmount
 ) {}

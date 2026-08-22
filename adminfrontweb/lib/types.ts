@@ -25,6 +25,7 @@ export interface OrderItem {
   productName: string
   quantity: number
   unitPrice: number
+  variantName: string | null
 }
 
 export interface Order {
@@ -37,6 +38,20 @@ export interface Order {
   createdAt: string
   trackingNumber: string | null
   carrier: string | null
+  couponCode: string | null
+  discountAmount: number
+}
+
+export interface Coupon {
+  id: string
+  code: string
+  discountType: string
+  discountValue: number
+  active: boolean
+  maxUses: number | null
+  usesCount: number
+  expiresAt: string | null
+  createdAt: string
 }
 
 export interface Review {

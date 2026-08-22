@@ -18,5 +18,6 @@ public record ProductResponse(
     Instant createdAt,
     Double avgRating,
     Long reviewCount,
-    boolean featured
+    boolean featured,
+    List<VariantResponse> variants
 ) {}

@@ -7,5 +7,6 @@ import java.util.UUID;
 public record CreateOrderRequest(
     @NotNull UUID addressId,
     @NotEmpty List<OrderItemRequest> items,
-    @NotBlank String paymentMethod
+    @NotBlank String paymentMethod,
+    String couponCode
 ) {}
