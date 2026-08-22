@@ -44,27 +44,31 @@ html {
   scroll-behavior: smooth;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans, system-ui, sans-serif);
-  -webkit-font-smoothing: antialiased;
-}
-
-.font-serif {
-  font-family: var(--font-serif);
-}
-
-* {
-  box-sizing: border-box;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
+/* Base/reset rules live in Tailwind's `base` layer so utility classes (e.g. text-white
+   on a link, or any color/background utility) can still override them — an unlayered
+   rule here would otherwise always win over a layered utility class regardless of
+   specificity, per the CSS cascade layers spec. */
 @layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-geist-sans, system-ui, sans-serif);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .font-serif {
+    font-family: var(--font-serif);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
   button {
     background-color: transparent;
     cursor: pointer;

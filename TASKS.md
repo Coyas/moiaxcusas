@@ -71,7 +71,7 @@ _Necessário antes de considerar a plataforma funcional para utilizadores reais.
 ### Plataforma
 
 - [x] **Modo escuro** — toggle no `clientfrontweb` (Header), preferência guardada em localStorage + deteção do tema do sistema, sem flash no primeiro carregamento; classe `.dark` remapeia as variáveis CSS e as cores base do Tailwind usadas pelos componentes
-- [ ] **Multi-idioma** — suporte pt/en com `next-intl` ou similar
+- [x] **Multi-idioma** — toggle PT/EN no `clientfrontweb` (cookie `locale`, lido no servidor, sem segmento de rota para não arriscar quebrar os ~30 links absolutos já existentes). Cobre o essencial partilhado por todo o site — cabeçalho, rodapé e homepage; as restantes páginas (produtos, conta, checkout) continuam só em português e podem ser estendidas ao dicionário em `lib/i18n.ts` conforme necessário
 - [x] **API documentada** — SpringDoc OpenAPI em `/swagger-ui/index.html` (`/v3/api-docs`), com esquema JWT bearer para testar endpoints autenticados diretamente na UI
 
 ---

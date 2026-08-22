@@ -2,6 +2,8 @@ import Link from 'next/link'
 import { getProducts, getFeaturedProducts, getCategories } from '@/lib/api'
 import ProductCard from './components/ProductCard'
 import SearchInput from './components/SearchInput'
+import { getLocale } from '@/lib/locale'
+import { getDictionary } from '@/lib/i18n'
 import type { Category } from '@/lib/types'
 
 const CATEGORY_ICONS: Record<string, string> = {
@@ -20,56 +22,41 @@ function getCategoryIcon(name: string) {
   return Object.entries(CATEGORY_ICONS).find(([k]) => key.includes(k))?.[1] ?? '🏷️'
 }
 
-const PERKS = [
-  {
-    icon: (
-      <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8l1 12a2 2 0 002 2h8a2 2 0 002-2L19 8" />
-      </svg>
-    ),
-    title: 'Envio rápido',
-    desc: 'Entrega em todo o país com rastreamento em tempo real.',
-  },
-  {
-    icon: (
-      <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-      </svg>
-    ),
-    title: 'Pagamento seguro',
-    desc: 'Os teus dados estão protegidos com encriptação de ponta a ponta.',
-  },
-  {
-    icon: (
-      <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-      </svg>
-    ),
-    title: 'Devoluções fáceis',
-    desc: 'Não ficaste satisfeito? Devolve sem complicações em 30 dias.',
-  },
-  {
-    icon: (
-      <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-      </svg>
-    ),
-    title: 'Qualidade garantida',
-    desc: 'Produtos verificados e avaliações reais de clientes.',
-  },
+const PERK_ICONS = [
+  <svg key="0" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8l1 12a2 2 0 002 2h8a2 2 0 002-2L19 8" />
+  </svg>,
+  <svg key="1" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+  </svg>,
+  <svg key="2" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+  </svg>,
+  <svg key="3" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+  </svg>,
 ]
 
 export default async function HomePage() {
-  const [featured, categories] = await Promise.all([
+  const [featured, categories, locale] = await Promise.all([
     getFeaturedProducts(8).catch(() => []),
     getCategories().catch(() => [] as Category[]),
+    getLocale(),
   ])
+  const dict = getDictionary(locale)
 
   const featuredProducts = featured.length > 0
     ? featured
     : await getProducts(0, 8).then(p => p.content).catch(() => [])
 
   const rootCategories = categories.filter(c => !c.parentId)
+
+  const PERKS = [
+    { icon: PERK_ICONS[0], title: dict.home.perk1Title, desc: dict.home.perk1Desc },
+    { icon: PERK_ICONS[1], title: dict.home.perk2Title, desc: dict.home.perk2Desc },
+    { icon: PERK_ICONS[2], title: dict.home.perk3Title, desc: dict.home.perk3Desc },
+    { icon: PERK_ICONS[3], title: dict.home.perk4Title, desc: dict.home.perk4Desc },
+  ]
 
   return (
     <div className="overflow-x-hidden">
@@ -90,24 +77,24 @@ export default async function HomePage() {
             {/* Pill tag */}
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/10 bg-white/5 text-white/70 text-xs font-medium mb-8">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              O marketplace português de confiança
+              {dict.home.badge}
             </div>
 
             <h1 className="font-serif text-5xl sm:text-6xl lg:text-7xl text-white leading-[1.05] mb-6">
-              Descobre produtos
+              {dict.home.titleLine1}
               <br />
               <em className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-violet-400">
-                que vais amar
+                {dict.home.titleEm}
               </em>
             </h1>
 
             <p className="text-white/60 text-lg sm:text-xl leading-relaxed mb-10 max-w-xl">
-              Qualidade, variedade e confiança num só lugar. Encontra tudo o que precisas, entregue diretamente na tua porta.
+              {dict.home.subtitle}
             </p>
 
             {/* Search */}
             <div className="mb-8">
-              <SearchInput placeholder="Pesquisar produtos, marcas, categorias…" dark />
+              <SearchInput placeholder={dict.home.searchPlaceholder} dark />
             </div>
 
             <div className="flex flex-wrap gap-3">
@@ -115,7 +102,7 @@ export default async function HomePage() {
                 href="/produtos"
                 className="inline-flex items-center gap-2 px-6 py-3 bg-white text-gray-900 font-semibold rounded-xl hover:bg-gray-50 transition-colors shadow-lg shadow-black/20"
               >
-                Ver produtos
+                {dict.home.ctaProducts}
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
@@ -124,7 +111,7 @@ export default async function HomePage() {
                 href="/auth/registar"
                 className="inline-flex items-center gap-2 px-6 py-3 border border-white/20 text-white font-semibold rounded-xl hover:bg-white/10 transition-colors"
               >
-                Criar conta grátis
+                {dict.home.ctaRegister}
               </Link>
             </div>
           </div>
@@ -153,9 +140,9 @@ export default async function HomePage() {
       {rootCategories.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div className="flex items-baseline justify-between mb-8">
-            <h2 className="font-serif text-3xl text-gray-900">Explorar por categoria</h2>
+            <h2 className="font-serif text-3xl text-gray-900">{dict.home.categoriesTitle}</h2>
             <Link href="/produtos" className="text-sm font-medium text-[var(--color-brand)] hover:underline hidden sm:block">
-              Ver tudo →
+              {dict.home.seeAll}
             </Link>
           </div>
 
@@ -181,11 +168,11 @@ export default async function HomePage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
         <div className="flex items-baseline justify-between mb-8">
           <div>
-            <h2 className="font-serif text-3xl text-gray-900">Em destaque</h2>
-            <p className="text-gray-500 text-sm mt-1">Os produtos mais populares da semana</p>
+            <h2 className="font-serif text-3xl text-gray-900">{dict.home.featuredTitle}</h2>
+            <p className="text-gray-500 text-sm mt-1">{dict.home.featuredSubtitle}</p>
           </div>
           <Link href="/produtos" className="text-sm font-medium text-[var(--color-brand)] hover:underline">
-            Ver todos →
+            {dict.home.seeAllProducts}
           </Link>
         </div>
 
@@ -197,7 +184,7 @@ export default async function HomePage() {
           </div>
         ) : (
           <div className="text-center py-20 bg-white rounded-2xl border border-[var(--color-border)]">
-            <p className="text-gray-400">Nenhum produto disponível de momento.</p>
+            <p className="text-gray-400">{dict.home.noProducts}</p>
           </div>
         )}
       </section>
@@ -206,9 +193,9 @@ export default async function HomePage() {
       <section className="bg-[var(--color-surface-2)] border-t border-[var(--color-border)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
           <div className="text-center mb-14">
-            <h2 className="font-serif text-4xl text-gray-900 mb-4">Porquê escolher a MoiaxCusas?</h2>
+            <h2 className="font-serif text-4xl text-gray-900 mb-4">{dict.home.whyTitle}</h2>
             <p className="text-gray-500 max-w-xl mx-auto">
-              Criámos um marketplace pensado de raiz para a melhor experiência de compra online em Portugal.
+              {dict.home.whySubtitle}
             </p>
           </div>
 
@@ -233,17 +220,17 @@ export default async function HomePage() {
         </div>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
           <h2 className="font-serif text-4xl sm:text-5xl text-white mb-6">
-            Pronto para começar?
+            {dict.home.ctaSectionTitle}
           </h2>
           <p className="text-white/60 text-lg mb-10 max-w-md mx-auto">
-            Regista-te gratuitamente e junta-te a milhares de clientes satisfeitos.
+            {dict.home.ctaSectionSubtitle}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
               href="/auth/registar"
               className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white text-gray-900 font-bold rounded-xl hover:bg-gray-100 transition-colors shadow-xl shadow-black/30"
             >
-              Criar conta grátis
+              {dict.home.ctaRegister}
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
               </svg>
@@ -252,7 +239,7 @@ export default async function HomePage() {
               href="/produtos"
               className="inline-flex items-center justify-center px-8 py-4 border border-white/20 text-white font-semibold rounded-xl hover:bg-white/10 transition-colors"
             >
-              Explorar produtos
+              {dict.home.ctaSectionButton2}
             </Link>
           </div>
         </div>

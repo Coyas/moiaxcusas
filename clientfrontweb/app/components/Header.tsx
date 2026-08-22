@@ -6,16 +6,20 @@ import { useRouter } from 'next/navigation'
 import { logout } from '@/app/actions/auth'
 import CartIcon from './CartIcon'
 import ThemeToggle from './ThemeToggle'
+import LanguageToggle from './LanguageToggle'
+import { getDictionary, type Locale } from '@/lib/i18n'
 import type { Me } from '@/lib/api'
 
 interface Props {
   user: Me | null
+  locale: Locale
 }
 
-export default function Header({ user }: Props) {
+export default function Header({ user, locale }: Props) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [search, setSearch] = useState('')
   const router = useRouter()
+  const dict = getDictionary(locale)
 
   function handleSearch(e: React.FormEvent) {
     e.preventDefault()
@@ -50,8 +54,9 @@ export default function Header({ user }: Props) {
           {/* Nav links */}
           <nav className="hidden md:flex items-center gap-6 shrink-0">
             <Link href="/produtos" className="text-sm font-medium text-gray-600 hover:text-[var(--color-brand)] transition-colors">
-              Produtos
+              {dict.nav.products}
             </Link>
+            <LanguageToggle locale={locale} />
             <ThemeToggle />
             <CartIcon />
             {user ? (
@@ -63,7 +68,7 @@ export default function Header({ user }: Props) {
                   {user.name.split(' ')[0]}
                 </Link>
                 <form action={logout}>
-                  <button type="submit" className="bg-transparent cursor-pointer text-xs text-gray-400 hover:text-red-500 transition-colors">Sair</button>
+                  <button type="submit" className="bg-transparent cursor-pointer text-xs text-gray-400 hover:text-red-500 transition-colors">{dict.nav.logout}</button>
                 </form>
               </div>
             ) : (
@@ -71,13 +76,14 @@ export default function Header({ user }: Props) {
                 href="/auth/entrar"
                 className="inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-[var(--color-brand)] rounded-lg hover:bg-[var(--color-brand-dark)] transition-colors"
               >
-                Entrar
+                {dict.nav.login}
               </Link>
             )}
           </nav>
 
-          {/* Mobile: theme + cart + hamburger */}
+          {/* Mobile: language + theme + cart + hamburger */}
           <div className="flex items-center gap-2 md:hidden">
+            <LanguageToggle locale={locale} />
             <ThemeToggle />
             <CartIcon />
             <button
@@ -111,16 +117,16 @@ export default function Header({ user }: Props) {
               </svg>
             </div>
           </form>
-          <Link href="/produtos" className="block text-sm font-medium text-gray-700 py-1" onClick={() => setMenuOpen(false)}>Produtos</Link>
+          <Link href="/produtos" className="block text-sm font-medium text-gray-700 py-1" onClick={() => setMenuOpen(false)}>{dict.nav.products}</Link>
           {user ? (
             <>
-              <Link href="/conta" className="block text-sm font-medium text-gray-700 py-1" onClick={() => setMenuOpen(false)}>A minha conta — {user.name}</Link>
+              <Link href="/conta" className="block text-sm font-medium text-gray-700 py-1" onClick={() => setMenuOpen(false)}>{dict.nav.account} — {user.name}</Link>
               <form action={logout}>
-                <button type="submit" className="bg-transparent cursor-pointer text-sm text-red-500">Terminar sessão</button>
+                <button type="submit" className="bg-transparent cursor-pointer text-sm text-red-500">{dict.nav.logout}</button>
               </form>
             </>
           ) : (
-            <Link href="/auth/entrar" className="block text-sm font-semibold text-[var(--color-brand)]" onClick={() => setMenuOpen(false)}>Entrar / Registar</Link>
+            <Link href="/auth/entrar" className="block text-sm font-semibold text-[var(--color-brand)]" onClick={() => setMenuOpen(false)}>{dict.nav.login}</Link>
           )}
         </div>
       )}
