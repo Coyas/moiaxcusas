@@ -23,6 +23,7 @@ public class OrderService {
     private final AddressRepository addressRepository;
     private final UserRepository userRepository;
     private final PaymentRepository paymentRepository;
+    private final InvoiceService invoiceService;
 
     @Transactional(readOnly = true)
     public Page<OrderResponse> findByUser(UUID userId, Pageable pageable) {
@@ -91,8 +92,13 @@ public class OrderService {
     @Transactional
     public OrderResponse updateStatus(UUID id, String status) {
         Order order = getOrder(id);
-        order.setStatus(OrderStatus.valueOf(status.toUpperCase()));
-        return toResponse(orderRepository.save(order));
+        OrderStatus newStatus = OrderStatus.valueOf(status.toUpperCase());
+        order.setStatus(newStatus);
+        Order saved = orderRepository.save(order);
+        if (newStatus == OrderStatus.CONFIRMED) {
+            invoiceService.generateForOrder(saved.getId());
+        }
+        return toResponse(saved);
     }
 
     private Order getOrder(UUID id) {

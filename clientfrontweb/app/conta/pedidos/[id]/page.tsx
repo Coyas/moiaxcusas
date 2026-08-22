@@ -36,6 +36,14 @@ export default async function PedidoDetailPage({ params }: Props) {
                 Pagamento: {payStatus.label}
               </span>
             )}
+            {order.status !== 'PENDING' && order.status !== 'CANCELLED' && (
+              <a
+                href={`/conta/pedidos/${order.id}/fatura`}
+                className="text-sm font-medium text-[var(--color-brand)] hover:underline"
+              >
+                Descarregar fatura
+              </a>
+            )}
           </div>
         </div>
       </div>

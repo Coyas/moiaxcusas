@@ -33,6 +33,7 @@ export async function updateProfile(
     body: JSON.stringify({
       name: formData.get('name') as string,
       phone: (formData.get('phone') as string) || null,
+      nif: (formData.get('nif') as string) || null,
     }),
   })
 

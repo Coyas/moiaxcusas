@@ -41,6 +41,7 @@ public class UserService {
         User user = getUser(id);
         user.setName(req.name());
         user.setPhone(req.phone());
+        user.setNif(req.nif());
         return toResponse(userRepository.save(user));
     }
 
@@ -91,7 +92,7 @@ public class UserService {
     }
 
     private UserResponse toResponse(User u) {
-        return new UserResponse(u.getId(), u.getName(), u.getEmail(), u.getPhone(), u.getRole().name(), u.getCreatedAt());
+        return new UserResponse(u.getId(), u.getName(), u.getEmail(), u.getPhone(), u.getNif(), u.getRole().name(), u.getCreatedAt());
     }
 
     private AddressResponse toAddressResponse(Address a) {

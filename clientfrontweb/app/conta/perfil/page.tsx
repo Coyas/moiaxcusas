@@ -49,7 +49,11 @@ export default async function PerfilPage() {
           <p className="text-sm text-gray-500 mt-0.5">Atualiza o teu nome e número de telefone</p>
         </div>
         <div className="px-6 py-6">
-          <ProfileForm initialName={profile?.name ?? me?.name ?? ''} initialPhone={profile?.phone ?? ''} />
+          <ProfileForm
+            initialName={profile?.name ?? me?.name ?? ''}
+            initialPhone={profile?.phone ?? ''}
+            initialNif={profile?.nif ?? ''}
+          />
         </div>
       </div>
 

@@ -29,6 +29,8 @@ public class User {
 
     private String phone;
 
+    private String nif;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     @Builder.Default

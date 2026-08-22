@@ -76,6 +76,15 @@ export default async function PedidoDetailPage({
           </table>
         </div>
 
+        {order.status !== 'PENDING' && order.status !== 'CANCELLED' && (
+          <a
+            href={`/dashboard/pedidos/${id}/fatura`}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600 hover:text-indigo-700"
+          >
+            Descarregar fatura
+          </a>
+        )}
+
         {/* Update status */}
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
           <h2 className="text-sm font-semibold text-gray-700 mb-4">Atualizar Estado</h2>

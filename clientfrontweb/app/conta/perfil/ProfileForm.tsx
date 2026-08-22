@@ -7,9 +7,10 @@ interface Props {
   passwordMode?: boolean
   initialName?: string
   initialPhone?: string
+  initialNif?: string
 }
 
-export default function ProfileForm({ passwordMode = false, initialName = '', initialPhone = '' }: Props) {
+export default function ProfileForm({ passwordMode = false, initialName = '', initialPhone = '', initialNif = '' }: Props) {
   const action = passwordMode ? changePassword : updateProfile
   const [state, formAction, pending] = useActionState(action, null)
 
@@ -90,6 +91,17 @@ export default function ProfileForm({ passwordMode = false, initialName = '', in
           className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]"
           defaultValue={initialPhone}
           placeholder="+351 900 000 000"
+        />
+      </div>
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">NIF <span className="text-gray-400 font-normal">(para faturas com contribuinte)</span></label>
+        <input
+          name="nif"
+          type="text"
+          maxLength={20}
+          className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]"
+          defaultValue={initialNif}
+          placeholder="999999990"
         />
       </div>
       <button
