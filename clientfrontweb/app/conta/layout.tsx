@@ -3,8 +3,7 @@ import { getMe } from '@/lib/api'
 import ContaSidebar from './ContaSidebar'
 import AutoRefresh from '@/app/components/AutoRefresh'
 
-// TODO: mudar para 30000 (ou 15000) antes de produção
-const REFRESH_MS = 5000
+const REFRESH_MS = 30000
 
 export default async function ContaLayout({ children }: { children: React.ReactNode }) {
   const me = await getMe()

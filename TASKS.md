@@ -23,7 +23,7 @@ _Necessário antes de considerar a plataforma funcional para utilizadores reais.
 
 ### Produção
 
-- [ ] **Mudar `REFRESH_MS` de 5 s → 30 s** — `clientfrontweb/app/conta/layout.tsx` e `adminfrontweb/app/dashboard/layout.tsx`
+- [x] **Mudar `REFRESH_MS` de 5 s → 30 s** — `clientfrontweb/app/conta/layout.tsx` e `adminfrontweb/app/dashboard/layout.tsx`
 
 ### Storefront (cliente)
 
