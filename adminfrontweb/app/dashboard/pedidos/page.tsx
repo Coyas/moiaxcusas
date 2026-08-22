@@ -3,15 +3,17 @@ import { getAllOrders } from '../../../lib/api'
 import { formatPrice, formatDate } from '../../../lib/utils'
 import Badge from '../../components/Badge'
 import Pagination from '../../components/Pagination'
+import StatusFilter from '../../components/StatusFilter'
 
 export default async function PedidosPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string }>
+  searchParams: Promise<{ page?: string; status?: string }>
 }) {
-  const { page: pageParam } = await searchParams
+  const { page: pageParam, status } = await searchParams
   const page = parseInt(pageParam ?? '0', 10)
-  const data = await getAllOrders(page, 20)
+  const data = await getAllOrders(page, 20, status)
+  const baseHref = status ? `/dashboard/pedidos?status=${encodeURIComponent(status)}` : '/dashboard/pedidos'
 
   return (
     <div className="p-8">
@@ -20,6 +22,7 @@ export default async function PedidosPage({
           <h1 className="text-2xl font-bold text-gray-900">Pedidos</h1>
           <p className="text-gray-500 text-sm mt-0.5">{data.totalElements} pedidos no total</p>
         </div>
+        <StatusFilter defaultValue={status ?? ''} />
       </div>
 
       <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
@@ -55,7 +58,7 @@ export default async function PedidosPage({
             ))}
           </tbody>
         </table>
-        <Pagination page={page} totalPages={data.totalPages} baseHref="/dashboard/pedidos" />
+        <Pagination page={page} totalPages={data.totalPages} baseHref={baseHref} />
       </div>
     </div>
   )

@@ -40,6 +40,10 @@ export async function getProducts(page = 0, size = 20): Promise<PageResponse<Pro
   return get(`/api/products?page=${page}&size=${size}`)
 }
 
+export async function searchProducts(q: string, page = 0, size = 20): Promise<PageResponse<Product>> {
+  return get(`/api/products/search?q=${encodeURIComponent(q)}&page=${page}&size=${size}`)
+}
+
 export async function getProduct(id: string): Promise<Product> {
   return get(`/api/products/${id}`)
 }
@@ -50,8 +54,9 @@ export async function getCategories(): Promise<Category[]> {
 }
 
 // Orders
-export async function getAllOrders(page = 0, size = 20): Promise<PageResponse<Order>> {
-  return get(`/api/admin/orders?page=${page}&size=${size}`)
+export async function getAllOrders(page = 0, size = 20, status?: string): Promise<PageResponse<Order>> {
+  const statusParam = status ? `&status=${encodeURIComponent(status)}` : ''
+  return get(`/api/admin/orders?page=${page}&size=${size}${statusParam}`)
 }
 
 export async function getOrder(id: string): Promise<Order> {

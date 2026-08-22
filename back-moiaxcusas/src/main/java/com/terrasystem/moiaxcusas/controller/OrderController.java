@@ -29,8 +29,9 @@ public class OrderController {
 
     @GetMapping("/admin/orders")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Page<OrderResponse>> allOrders(Pageable pageable) {
-        return ResponseEntity.ok(orderService.findAll(pageable));
+    public ResponseEntity<Page<OrderResponse>> allOrders(
+            @RequestParam(required = false) String status, Pageable pageable) {
+        return ResponseEntity.ok(orderService.findAll(status, pageable));
     }
 
     @GetMapping("/orders/{id}")

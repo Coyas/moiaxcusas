@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { addAddress, deleteAddress } from '@/app/actions/address'
+import ConfirmButton from '@/app/components/ConfirmButton'
 import type { Address } from '@/lib/types'
 
 interface Props {
@@ -53,12 +54,15 @@ export default function AddressManager({ initialAddresses }: Props) {
               <span className="inline-block mt-1 text-xs font-medium text-[var(--color-brand)]">Principal</span>
             )}
           </div>
-          <button
-            onClick={() => handleDelete(addr.id)}
-            className="text-sm text-red-500 hover:text-red-700 transition-colors flex-shrink-0"
-          >
-            Remover
-          </button>
+          <ConfirmButton
+            triggerLabel="Remover"
+            triggerClassName="text-sm text-red-500 hover:text-red-700 transition-colors flex-shrink-0"
+            title="Remover morada"
+            message="Tens a certeza que queres remover esta morada?"
+            confirmLabel="Remover"
+            pendingLabel="A remover…"
+            onConfirm={() => handleDelete(addr.id)}
+          />
         </div>
       ))}
 

@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useState } from 'react'
 import { createCategory, deleteCategory } from '../../actions/category'
+import ConfirmButton from '../../components/ConfirmButton'
 
 interface Category { id: string; name: string; slug: string; parentId: string | null; children: Category[] }
 
@@ -55,15 +56,18 @@ export default function CategoriasPage() {
                     <span className="text-sm font-medium text-gray-900">{cat.label}</span>
                     {cat.parentId && <span className="ml-2 text-xs text-gray-400">subcategoria</span>}
                   </div>
-                  <form action={deleteCategory.bind(null, cat.id)}>
-                    <button
-                      type="submit"
-                      className="text-xs text-red-500 hover:text-red-700 font-medium"
-                      onClick={e => { if (!confirm('Eliminar categoria?')) e.preventDefault() }}
-                    >
-                      Eliminar
-                    </button>
-                  </form>
+                  <ConfirmButton
+                    triggerLabel="Eliminar"
+                    triggerClassName="text-xs text-red-500 hover:text-red-700 font-medium"
+                    title="Eliminar categoria"
+                    message="Tens a certeza que queres eliminar esta categoria? Esta ação não pode ser revertida."
+                    confirmLabel="Eliminar"
+                    pendingLabel="A eliminar…"
+                    onConfirm={async () => {
+                      await deleteCategory(cat.id)
+                      loadCategories()
+                    }}
+                  />
                 </li>
               ))}
             </ul>

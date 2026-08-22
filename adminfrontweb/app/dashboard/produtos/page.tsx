@@ -1,18 +1,20 @@
 import Link from 'next/link'
-import { getProducts } from '../../../lib/api'
+import { getProducts, searchProducts } from '../../../lib/api'
 import { formatPrice, formatDate } from '../../../lib/utils'
 import Badge from '../../components/Badge'
 import Pagination from '../../components/Pagination'
+import SearchBox from '../../components/SearchBox'
 import { DeleteProductButton } from '../../components/DeleteButton'
 
 export default async function ProdutosPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string }>
+  searchParams: Promise<{ page?: string; q?: string }>
 }) {
-  const { page: pageParam } = await searchParams
+  const { page: pageParam, q } = await searchParams
   const page = parseInt(pageParam ?? '0', 10)
-  const data = await getProducts(page, 20)
+  const data = q ? await searchProducts(q, page, 20) : await getProducts(page, 20)
+  const baseHref = q ? `/dashboard/produtos?q=${encodeURIComponent(q)}` : '/dashboard/produtos'
 
   return (
     <div className="p-8">
@@ -21,12 +23,15 @@ export default async function ProdutosPage({
           <h1 className="text-2xl font-bold text-gray-900">Produtos</h1>
           <p className="text-gray-500 text-sm mt-0.5">{data.totalElements} produtos no total</p>
         </div>
-        <Link
-          href="/dashboard/produtos/novo"
-          className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg transition-colors"
-        >
-          + Novo Produto
-        </Link>
+        <div className="flex items-center gap-3">
+          <SearchBox basePath="/dashboard/produtos" defaultValue={q ?? ''} placeholder="Pesquisar por nome..." />
+          <Link
+            href="/dashboard/produtos/novo"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg transition-colors whitespace-nowrap"
+          >
+            + Novo Produto
+          </Link>
+        </div>
       </div>
 
       <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
@@ -66,7 +71,7 @@ export default async function ProdutosPage({
             ))}
           </tbody>
         </table>
-        <Pagination page={page} totalPages={data.totalPages} baseHref="/dashboard/produtos" />
+        <Pagination page={page} totalPages={data.totalPages} baseHref={baseHref} />
       </div>
     </div>
   )

@@ -36,10 +36,10 @@ _Necessário antes de considerar a plataforma funcional para utilizadores reais.
 
 ### Admin
 
-- [ ] **Filtrar encomendas por estado** — dropdown na listagem `/dashboard/pedidos` para filtrar por PENDING, CONFIRMED, etc.
-- [ ] **Pesquisa de produtos no admin** — campo de pesquisa por nome na lista `/dashboard/produtos`
-- [ ] **Paginação na lista de utilizadores** — `/dashboard/utilizadores` não tem paginação ainda
-- [ ] **Confirmações com modal** — substituir `confirm()` nativo (bloqueante) por um modal React em `deleteProduct`, `deleteCategory`, `deleteAddress`
+- [x] **Filtrar encomendas por estado** — dropdown na listagem `/dashboard/pedidos`, filtro `status` passado ao `GET /api/admin/orders`
+- [x] **Pesquisa de produtos no admin** — campo de pesquisa por nome em `/dashboard/produtos` (usa `GET /api/products/search`)
+- [x] **Paginação na lista de utilizadores** — já estava implementada em `/dashboard/utilizadores`
+- [x] **Confirmações com modal** — `ConfirmButton` (React, não bloqueante) substitui `confirm()` nativo em `deleteProduct`, `deleteCategory` (admin) e `deleteAddress` (cliente)
 
 ### Backend
 

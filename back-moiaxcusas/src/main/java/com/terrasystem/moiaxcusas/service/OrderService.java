@@ -32,8 +32,12 @@ public class OrderService {
     }
 
     @Transactional(readOnly = true)
-    public Page<OrderResponse> findAll(Pageable pageable) {
-        return orderRepository.findAll(pageable).map(this::toResponse);
+    public Page<OrderResponse> findAll(String status, Pageable pageable) {
+        if (status == null || status.isBlank()) {
+            return orderRepository.findAll(pageable).map(this::toResponse);
+        }
+        OrderStatus filter = OrderStatus.valueOf(status.toUpperCase());
+        return orderRepository.findByStatus(filter, pageable).map(this::toResponse);
     }
 
     @Transactional(readOnly = true)
