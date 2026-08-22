@@ -70,7 +70,7 @@ _Necessário antes de considerar a plataforma funcional para utilizadores reais.
 
 ### Plataforma
 
-- [ ] **Modo escuro** — toggle dark/light usando variáveis CSS do Tailwind v4
+- [x] **Modo escuro** — toggle no `clientfrontweb` (Header), preferência guardada em localStorage + deteção do tema do sistema, sem flash no primeiro carregamento; classe `.dark` remapeia as variáveis CSS e as cores base do Tailwind usadas pelos componentes
 - [ ] **Multi-idioma** — suporte pt/en com `next-intl` ou similar
 - [x] **API documentada** — SpringDoc OpenAPI em `/swagger-ui/index.html` (`/v3/api-docs`), com esquema JWT bearer para testar endpoints autenticados diretamente na UI
 

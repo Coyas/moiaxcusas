@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { logout } from '@/app/actions/auth'
 import CartIcon from './CartIcon'
+import ThemeToggle from './ThemeToggle'
 import type { Me } from '@/lib/api'
 
 interface Props {
@@ -51,6 +52,7 @@ export default function Header({ user }: Props) {
             <Link href="/produtos" className="text-sm font-medium text-gray-600 hover:text-[var(--color-brand)] transition-colors">
               Produtos
             </Link>
+            <ThemeToggle />
             <CartIcon />
             {user ? (
               <div className="flex items-center gap-3">
@@ -74,8 +76,9 @@ export default function Header({ user }: Props) {
             )}
           </nav>
 
-          {/* Mobile: cart + hamburger */}
+          {/* Mobile: theme + cart + hamburger */}
           <div className="flex items-center gap-2 md:hidden">
+            <ThemeToggle />
             <CartIcon />
             <button
               className="p-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors"

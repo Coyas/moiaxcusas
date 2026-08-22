@@ -15,6 +15,21 @@
   --color-accent: #f59e0b;
 }
 
+.dark {
+  color-scheme: dark;
+  --background: #0b0b0d;
+  --foreground: #f3f4f6;
+  --color-brand: #818cf8;
+  --color-brand-dark: #a5b4fc;
+  --color-brand-light: #211f3d;
+  --color-surface: #18181b;
+  --color-surface-2: #131316;
+  --color-muted: #9296a0;
+  --color-border: #2a2a2e;
+  --color-border-dark: #3a3a40;
+  --color-accent: #fbbf24;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -61,3 +76,47 @@ a {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--color-border-dark); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--color-muted); }
+
+/* ── Dark mode ──────────────────────────────────────────────
+   Most components use raw Tailwind gray utilities (bg-white, text-gray-900...)
+   rather than the CSS custom properties above, so the toggle remaps those
+   utility classes directly instead of requiring a dark: variant on every element. */
+.dark .bg-white { background-color: var(--color-surface); }
+.dark .bg-white\/90 { background-color: color-mix(in srgb, var(--color-surface) 90%, transparent); }
+.dark .bg-white\/85 { background-color: color-mix(in srgb, var(--color-surface) 85%, transparent); }
+.dark .bg-gray-50 { background-color: var(--color-surface-2); }
+.dark .bg-gray-100 { background-color: #232327; }
+.dark .bg-gray-200 { background-color: #2c2c31; }
+
+.dark .text-gray-900 { color: #f3f4f6; }
+.dark .text-gray-800 { color: #e5e7eb; }
+.dark .text-gray-700 { color: #d1d5db; }
+.dark .text-gray-600 { color: #b0b3ba; }
+.dark .text-gray-500 { color: #9296a0; }
+.dark .text-gray-400 { color: #75787f; }
+.dark .text-gray-300 { color: #55585f; }
+.dark .text-gray-200 { color: #45484f; }
+
+.dark .border-gray-100 { border-color: #232327; }
+.dark .border-gray-200 { border-color: #2c2c31; }
+.dark .border-gray-300 { border-color: #3a3a40; }
+.dark .border-gray-400 { border-color: #46464d; }
+
+.dark .hover\:bg-gray-50:hover { background-color: #1f1f23; }
+.dark .hover\:bg-gray-100:hover { background-color: #26262b; }
+.dark .hover\:bg-gray-200:hover { background-color: #2e2e34; }
+.dark .hover\:text-gray-900:hover { color: #f9fafb; }
+.dark .hover\:text-gray-600:hover { color: #c7cad1; }
+.dark .hover\:bg-indigo-50:hover { background-color: #211f3d; }
+
+.dark .bg-indigo-50 { background-color: #211f3d; }
+.dark .bg-red-50 { background-color: #2a1518; }
+.dark .bg-red-100 { background-color: #3a1c20; }
+.dark .bg-green-50 { background-color: #12261b; }
+.dark .bg-green-100 { background-color: #16321f; }
+.dark .bg-amber-50 { background-color: #2b210f; }
+.dark .bg-yellow-100 { background-color: #332a10; }
+
+.dark img { filter: brightness(0.92); }
+
+.dark .bg-gradient-to-br.from-indigo-50.to-white { background-image: linear-gradient(to bottom right, #211f3d, var(--color-surface)); }
