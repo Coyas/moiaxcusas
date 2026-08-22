@@ -35,16 +35,30 @@ async function get<T>(path: string, auth = false): Promise<T> {
   return res.json()
 }
 
-export async function getProducts(page = 0, size = 12): Promise<PageResponse<Product>> {
-  return get(`/api/products?page=${page}&size=${size}`)
+export interface ProductQueryParams {
+  sort?: string
+  minPrice?: number
+  maxPrice?: number
 }
 
-export async function getProductsByCategory(categoryId: string, page = 0, size = 12): Promise<PageResponse<Product>> {
-  return get(`/api/products/category/${categoryId}?page=${page}&size=${size}`)
+function productQueryString(page: number, size: number, params?: ProductQueryParams): string {
+  const usp = new URLSearchParams({ page: String(page), size: String(size) })
+  if (params?.sort) usp.set('sort', params.sort)
+  if (params?.minPrice != null) usp.set('minPrice', String(params.minPrice))
+  if (params?.maxPrice != null) usp.set('maxPrice', String(params.maxPrice))
+  return usp.toString()
 }
 
-export async function searchProducts(q: string, page = 0, size = 12): Promise<PageResponse<Product>> {
-  return get(`/api/products/search?q=${encodeURIComponent(q)}&page=${page}&size=${size}`)
+export async function getProducts(page = 0, size = 12, params?: ProductQueryParams): Promise<PageResponse<Product>> {
+  return get(`/api/products?${productQueryString(page, size, params)}`)
+}
+
+export async function getProductsByCategory(categoryId: string, page = 0, size = 12, params?: ProductQueryParams): Promise<PageResponse<Product>> {
+  return get(`/api/products/category/${categoryId}?${productQueryString(page, size, params)}`)
+}
+
+export async function searchProducts(q: string, page = 0, size = 12, params?: ProductQueryParams): Promise<PageResponse<Product>> {
+  return get(`/api/products/search?q=${encodeURIComponent(q)}&${productQueryString(page, size, params)}`)
 }
 
 export async function getProduct(id: string): Promise<Product> {

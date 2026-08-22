@@ -7,10 +7,16 @@ import com.terrasystem.moiaxcusas.exception.*;
 import com.terrasystem.moiaxcusas.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
+
+import static com.terrasystem.moiaxcusas.repository.ProductSpecifications.*;
 
 @Service
 @RequiredArgsConstructor
@@ -18,27 +24,42 @@ public class ProductService {
 
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
+    private final ReviewRepository reviewRepository;
 
     @Transactional(readOnly = true)
-    public Page<ProductResponse> findAll(Pageable pageable) {
-        return productRepository.findByStatus(ProductStatus.ACTIVE, pageable).map(this::toResponse);
+    public Page<ProductResponse> findAll(BigDecimal minPrice, BigDecimal maxPrice, Pageable pageable) {
+        Specification<Product> spec = Specification
+                .where(hasStatus(ProductStatus.ACTIVE))
+                .and(priceGte(minPrice))
+                .and(priceLte(maxPrice));
+        return toResponsePage(productRepository.findAll(spec, pageable));
     }
 
     @Transactional(readOnly = true)
-    public Page<ProductResponse> search(String q, Pageable pageable) {
-        return productRepository.findByNameContainingIgnoreCaseAndStatus(q, ProductStatus.ACTIVE, pageable)
-                .map(this::toResponse);
+    public Page<ProductResponse> search(String q, BigDecimal minPrice, BigDecimal maxPrice, Pageable pageable) {
+        Specification<Product> spec = Specification
+                .where(hasStatus(ProductStatus.ACTIVE))
+                .and(nameContains(q))
+                .and(priceGte(minPrice))
+                .and(priceLte(maxPrice));
+        return toResponsePage(productRepository.findAll(spec, pageable));
     }
 
     @Transactional(readOnly = true)
-    public Page<ProductResponse> findByCategory(UUID categoryId, Pageable pageable) {
-        return productRepository.findByCategoryIdAndStatus(categoryId, ProductStatus.ACTIVE, pageable)
-                .map(this::toResponse);
+    public Page<ProductResponse> findByCategory(UUID categoryId, BigDecimal minPrice, BigDecimal maxPrice, Pageable pageable) {
+        Specification<Product> spec = Specification
+                .where(hasStatus(ProductStatus.ACTIVE))
+                .and(hasCategory(categoryId))
+                .and(priceGte(minPrice))
+                .and(priceLte(maxPrice));
+        return toResponsePage(productRepository.findAll(spec, pageable));
     }
 
     @Transactional(readOnly = true)
     public ProductResponse findById(UUID id) {
-        return toResponse(getProduct(id));
+        Product product = getProduct(id);
+        Map<UUID, ReviewRepository.ProductRatingSummary> ratings = ratingsFor(List.of(product.getId()));
+        return toResponse(product, ratings);
     }
 
     @Transactional
@@ -83,15 +104,35 @@ public class ProductService {
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
     }
 
+    private Page<ProductResponse> toResponsePage(Page<Product> page) {
+        Map<UUID, ReviewRepository.ProductRatingSummary> ratings =
+                ratingsFor(page.getContent().stream().map(Product::getId).toList());
+        return page.map(p -> toResponse(p, ratings));
+    }
+
+    private Map<UUID, ReviewRepository.ProductRatingSummary> ratingsFor(List<UUID> productIds) {
+        if (productIds.isEmpty()) return Map.of();
+        return reviewRepository.findRatingSummaries(productIds).stream()
+                .collect(java.util.stream.Collectors.toMap(
+                        ReviewRepository.ProductRatingSummary::getProductId, Function.identity()));
+    }
+
     private ProductResponse toResponse(Product p) {
+        return toResponse(p, Map.of());
+    }
+
+    private ProductResponse toResponse(Product p, Map<UUID, ReviewRepository.ProductRatingSummary> ratings) {
         List<String> imageUrls = p.getImages() != null
                 ? p.getImages().stream().map(ProductImage::getUrl).toList()
                 : List.of();
+        ReviewRepository.ProductRatingSummary summary = ratings.get(p.getId());
         return new ProductResponse(
                 p.getId(), p.getName(), p.getDescription(), p.getPrice(), p.getStock(),
                 p.getStatus().name(),
                 p.getCategory() != null ? p.getCategory().getId() : null,
                 p.getCategory() != null ? p.getCategory().getName() : null,
-                imageUrls, p.getCreatedAt());
+                imageUrls, p.getCreatedAt(),
+                summary != null ? summary.getAvgRating() : null,
+                summary != null ? summary.getReviewCount() : null);
     }
 }

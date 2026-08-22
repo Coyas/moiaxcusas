@@ -2,10 +2,12 @@ import Link from 'next/link'
 import { getProducts, getProductsByCategory, getCategories, searchProducts } from '@/lib/api'
 import ProductCard from '../components/ProductCard'
 import SearchInput from '../components/SearchInput'
+import SortDropdown from '../components/SortDropdown'
+import PriceFilter from '../components/PriceFilter'
 import type { Category } from '@/lib/types'
 
 interface Props {
-  searchParams: Promise<{ page?: string; categoria?: string; q?: string }>
+  searchParams: Promise<{ page?: string; categoria?: string; q?: string; sort?: string; minPrice?: string; maxPrice?: string }>
 }
 
 function CategoryTree({ categories, selected }: { categories: Category[]; selected?: string }) {
@@ -35,15 +37,20 @@ function CategoryTree({ categories, selected }: { categories: Category[]; select
 }
 
 export default async function ProdutosPage({ searchParams }: Props) {
-  const { page: pageStr, categoria, q } = await searchParams
+  const { page: pageStr, categoria, q, sort, minPrice, maxPrice } = await searchParams
   const page = Math.max(0, parseInt(pageStr ?? '0', 10))
+  const queryParams = {
+    sort,
+    minPrice: minPrice ? Number(minPrice) : undefined,
+    maxPrice: maxPrice ? Number(maxPrice) : undefined,
+  }
 
   const [productsPage, categories] = await Promise.all([
     (q
-      ? searchProducts(q, page)
+      ? searchProducts(q, page, 12, queryParams)
       : categoria
-        ? getProductsByCategory(categoria, page)
-        : getProducts(page, 12)
+        ? getProductsByCategory(categoria, page, 12, queryParams)
+        : getProducts(page, 12, queryParams)
     ).catch(() => ({ content: [], totalPages: 0, totalElements: 0, number: 0, size: 12 })),
     getCategories().catch(() => [] as Category[]),
   ])
@@ -56,11 +63,16 @@ export default async function ProdutosPage({ searchParams }: Props) {
       ? categories.find(c => c.id === categoria)?.name ?? 'Produtos'
       : 'Todos os produtos'
 
-  const paginationBase = q
-    ? `/produtos?q=${encodeURIComponent(q)}`
-    : categoria
-      ? `/produtos?categoria=${categoria}`
-      : '/produtos'
+  function pageHref(i: number): string {
+    const params = new URLSearchParams()
+    if (q) params.set('q', q)
+    if (categoria) params.set('categoria', categoria)
+    if (sort) params.set('sort', sort)
+    if (minPrice) params.set('minPrice', minPrice)
+    if (maxPrice) params.set('maxPrice', maxPrice)
+    params.set('page', String(i))
+    return `/produtos?${params.toString()}`
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -78,6 +90,7 @@ export default async function ProdutosPage({ searchParams }: Props) {
               Todos os produtos
             </Link>
             <CategoryTree categories={rootCategories} selected={categoria} />
+            <PriceFilter defaultMin={minPrice ?? ''} defaultMax={maxPrice ?? ''} />
           </div>
         </aside>
 
@@ -87,6 +100,7 @@ export default async function ProdutosPage({ searchParams }: Props) {
             <h1 className="font-serif text-2xl text-gray-900">{pageTitle}</h1>
             <div className="flex items-center gap-4">
               <span className="text-sm text-gray-500 whitespace-nowrap">{productsPage.totalElements} produtos</span>
+              <SortDropdown defaultValue={sort ?? ''} />
               <SearchInput defaultValue={q ?? ''} />
             </div>
           </div>
@@ -104,7 +118,7 @@ export default async function ProdutosPage({ searchParams }: Props) {
                   {Array.from({ length: productsPage.totalPages }, (_, i) => (
                     <Link
                       key={i}
-                      href={`${paginationBase}&page=${i}`}
+                      href={pageHref(i)}
                       className={`w-10 h-10 rounded-lg flex items-center justify-center text-sm font-medium transition-colors ${
                         i === productsPage.number
                           ? 'bg-[var(--color-brand)] text-white'

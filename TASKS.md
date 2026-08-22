@@ -27,12 +27,12 @@ _Necessário antes de considerar a plataforma funcional para utilizadores reais.
 
 ### Storefront (cliente)
 
-- [ ] **Rating médio nos cards de produto** — calcular média das reviews e mostrar estrelas no `ProductCard` (o backend já tem `GET /api/products/{id}/reviews`)
-- [ ] **Ordenação da listagem de produtos** — dropdown com opções: mais recente, preço crescente/decrescente, nome A-Z
-- [ ] **Filtro de preço** — slider ou inputs min/max na sidebar de `/produtos`
-- [ ] **Histórico de estados da encomenda** — timeline visual no detalhe (`/conta/pedidos/[id]`) mostrando a progressão: Pendente → Confirmado → Enviado → Entregue
-- [ ] **Aviso de expiração de sessão** — quando o token JWT expirar (24 h), redirecionar com mensagem em vez de erros silenciosos
-- [ ] **Stock visível no produto** — indicar "Últimas X unidades" ou "Esgotado" na página de detalhe
+- [x] **Rating médio nos cards de produto** — média/contagem calculadas em bulk no backend (`ProductResponse.avgRating/reviewCount`) e mostradas com estrelas no `ProductCard`
+- [x] **Ordenação da listagem de produtos** — dropdown (mais recente, preço asc/desc, nome A-Z) usa o `sort` do `Pageable` já suportado pelo Spring Data
+- [x] **Filtro de preço** — inputs min/max na sidebar de `/produtos`, via `Specification` no `ProductRepository`
+- [x] **Histórico de estados da encomenda** — nova tabela `order_status_history` (migração V5), gravada a cada `updateStatus`; timeline visual em `/conta/pedidos/[id]`
+- [x] **Aviso de expiração de sessão** — `ContaLayout` distingue "sem token" de "token expirado" e redireciona para `/auth/entrar?expired=1` com aviso
+- [x] **Stock visível no produto** — já existia na página de detalhe ("Em stock" / "Apenas X unidades" / "Esgotado")
 
 ### Admin
 
@@ -43,8 +43,8 @@ _Necessário antes de considerar a plataforma funcional para utilizadores reais.
 
 ### Backend
 
-- [ ] **Endpoint de reviews por utilizador** — `GET /api/users/{id}/reviews` para mostrar reviews do utilizador no perfil
-- [ ] **Validar unicidade de review** — impedir que um utilizador submeta mais do que uma review por produto
+- [x] **Endpoint de reviews por utilizador** — `GET /api/users/{id}/reviews`
+- [x] **Validar unicidade de review** — check a nível de aplicação (já existia) + constraint `UNIQUE(user_id, product_id)` na BD (migração V5) para cobrir condições de corrida
 
 ### Funcionalidades de utilizador
 

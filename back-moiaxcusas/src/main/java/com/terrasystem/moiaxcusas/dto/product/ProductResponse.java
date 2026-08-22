@@ -15,5 +15,7 @@ public record ProductResponse(
     UUID categoryId,
     String categoryName,
     List<String> imageUrls,
-    Instant createdAt
+    Instant createdAt,
+    Double avgRating,
+    Long reviewCount
 ) {}

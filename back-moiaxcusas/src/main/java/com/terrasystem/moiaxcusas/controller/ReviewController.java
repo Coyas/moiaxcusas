@@ -26,6 +26,12 @@ public class ReviewController {
         return ResponseEntity.ok(reviewService.findByProduct(productId, pageable));
     }
 
+    @GetMapping("/users/{userId}/reviews")
+    public ResponseEntity<Page<ReviewResponse>> findByUser(
+            @PathVariable UUID userId, Pageable pageable) {
+        return ResponseEntity.ok(reviewService.findByUser(userId, pageable));
+    }
+
     @PostMapping("/products/{productId}/reviews")
     public ResponseEntity<ReviewResponse> create(
             @AuthenticationPrincipal UserDetails userDetails,

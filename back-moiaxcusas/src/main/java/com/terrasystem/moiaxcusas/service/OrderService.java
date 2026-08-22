@@ -24,6 +24,7 @@ public class OrderService {
     private final UserRepository userRepository;
     private final PaymentRepository paymentRepository;
     private final InvoiceService invoiceService;
+    private final OrderStatusHistoryRepository orderStatusHistoryRepository;
 
     @Transactional(readOnly = true)
     public Page<OrderResponse> findByUser(UUID userId, Pageable pageable) {
@@ -76,6 +77,7 @@ public class OrderService {
         order.setTotal(total);
         order.setItems(items);
         Order saved = orderRepository.save(order);
+        recordStatusChange(saved, OrderStatus.PENDING);
 
         Payment payment = new Payment();
         payment.setOrder(saved);
@@ -94,10 +96,16 @@ public class OrderService {
         OrderStatus newStatus = OrderStatus.valueOf(status.toUpperCase());
         order.setStatus(newStatus);
         Order saved = orderRepository.save(order);
+        recordStatusChange(saved, newStatus);
         if (newStatus == OrderStatus.CONFIRMED) {
             invoiceService.generateForOrder(saved.getId());
         }
         return toResponse(saved);
+    }
+
+    private void recordStatusChange(Order order, OrderStatus status) {
+        orderStatusHistoryRepository.save(
+                OrderStatusHistory.builder().order(order).status(status).build());
     }
 
     private Order getOrder(UUID id) {
@@ -114,9 +122,13 @@ public class OrderService {
                     i.getUnitPrice())).toList()
                 : List.of();
         String paymentStatus = o.getPayment() != null ? o.getPayment().getStatus().name() : null;
+        List<OrderStatusHistoryResponse> history = orderStatusHistoryRepository
+                .findByOrderIdOrderByChangedAtAsc(o.getId()).stream()
+                .map(h -> new OrderStatusHistoryResponse(h.getStatus().name(), h.getChangedAt()))
+                .toList();
         return new OrderResponse(
                 o.getId(), o.getStatus().name(), o.getTotal(),
                 o.getAddress() != null ? o.getAddress().getId() : null,
-                items, paymentStatus, o.getCreatedAt());
+                items, paymentStatus, o.getCreatedAt(), history);
     }
 }

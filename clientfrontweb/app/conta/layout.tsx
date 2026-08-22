@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import { cookies } from 'next/headers'
 import { getMe } from '@/lib/api'
 import ContaSidebar from './ContaSidebar'
 import AutoRefresh from '@/app/components/AutoRefresh'
@@ -7,7 +8,11 @@ const REFRESH_MS = 30000
 
 export default async function ContaLayout({ children }: { children: React.ReactNode }) {
   const me = await getMe()
-  if (!me) redirect('/auth/entrar')
+  if (!me) {
+    const store = await cookies()
+    const hadToken = !!store.get('token')?.value
+    redirect(hadToken ? '/auth/entrar?expired=1' : '/auth/entrar')
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">

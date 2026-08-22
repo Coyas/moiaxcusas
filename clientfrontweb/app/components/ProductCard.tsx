@@ -2,6 +2,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import type { Product } from '@/lib/types'
 import { formatPrice } from '@/lib/utils'
+import ReviewStars from './ReviewStars'
 
 export default function ProductCard({ product }: { product: Product }) {
   const imageUrl = product.imageUrls?.[0]
@@ -59,9 +60,17 @@ export default function ProductCard({ product }: { product: Product }) {
               {product.categoryName}
             </p>
           )}
-          <h3 className="text-sm font-semibold text-gray-900 line-clamp-2 leading-snug mb-3">
+          <h3 className="text-sm font-semibold text-gray-900 line-clamp-2 leading-snug mb-2">
             {product.name}
           </h3>
+          {product.avgRating != null && product.reviewCount ? (
+            <div className="flex items-center gap-1.5 mb-3">
+              <ReviewStars rating={Math.round(product.avgRating)} size="sm" />
+              <span className="text-xs text-gray-400">({product.reviewCount})</span>
+            </div>
+          ) : (
+            <div className="mb-3" />
+          )}
           <div className="flex items-center justify-between">
             <span className="text-lg font-extrabold text-gray-900">{formatPrice(product.price)}</span>
             {!isOut && (

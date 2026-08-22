@@ -9,6 +9,7 @@ export default function EntrarPage() {
   const [state, action, pending] = useActionState(login, null)
   const searchParams = useSearchParams()
   const redirectTo = searchParams.get('redirect') ?? '/'
+  const expired = searchParams.get('expired') === '1'
 
   return (
     <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-12">
@@ -18,6 +19,12 @@ export default function EntrarPage() {
             <h1 className="font-serif text-3xl text-gray-900 mb-2">Bem-vindo de volta</h1>
             <p className="text-gray-500 text-sm">Entra na tua conta para continuar</p>
           </div>
+
+          {expired && !state?.error && (
+            <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-700">
+              A tua sessão expirou. Inicia sessão novamente para continuar.
+            </div>
+          )}
 
           {state?.error && (
             <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700">

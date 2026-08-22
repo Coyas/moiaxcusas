@@ -8,6 +8,7 @@ import org.springframework.data.domain.*;
 import org.springframework.http.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import java.math.BigDecimal;
 import java.util.UUID;
 
 @RestController
@@ -18,20 +19,29 @@ public class ProductController {
     private final ProductService productService;
 
     @GetMapping
-    public ResponseEntity<Page<ProductResponse>> findAll(Pageable pageable) {
-        return ResponseEntity.ok(productService.findAll(pageable));
+    public ResponseEntity<Page<ProductResponse>> findAll(
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice,
+            Pageable pageable) {
+        return ResponseEntity.ok(productService.findAll(minPrice, maxPrice, pageable));
     }
 
     @GetMapping("/search")
     public ResponseEntity<Page<ProductResponse>> search(
-            @RequestParam String q, Pageable pageable) {
-        return ResponseEntity.ok(productService.search(q, pageable));
+            @RequestParam String q,
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice,
+            Pageable pageable) {
+        return ResponseEntity.ok(productService.search(q, minPrice, maxPrice, pageable));
     }
 
     @GetMapping("/category/{categoryId}")
     public ResponseEntity<Page<ProductResponse>> findByCategory(
-            @PathVariable UUID categoryId, Pageable pageable) {
-        return ResponseEntity.ok(productService.findByCategory(categoryId, pageable));
+            @PathVariable UUID categoryId,
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice,
+            Pageable pageable) {
+        return ResponseEntity.ok(productService.findByCategory(categoryId, minPrice, maxPrice, pageable));
     }
 
     @GetMapping("/{id}")

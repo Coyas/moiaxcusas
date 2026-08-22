@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { getOrder } from '@/lib/api'
 import { formatPrice, formatDate, getStatusLabel } from '@/lib/utils'
+import OrderStatusTimeline from '@/app/components/OrderStatusTimeline'
 
 interface Props {
   params: Promise<{ id: string }>
@@ -45,6 +46,16 @@ export default async function PedidoDetailPage({ params }: Props) {
               </a>
             )}
           </div>
+        </div>
+      </div>
+
+      {/* Status timeline */}
+      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+        <div className="px-6 py-4 border-b border-gray-100">
+          <h2 className="font-semibold text-gray-900 text-sm uppercase tracking-wide">Estado da encomenda</h2>
+        </div>
+        <div className="px-6 py-5">
+          <OrderStatusTimeline history={order.statusHistory} currentStatus={order.status} />
         </div>
       </div>
 

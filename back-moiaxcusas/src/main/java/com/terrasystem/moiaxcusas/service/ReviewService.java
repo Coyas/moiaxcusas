@@ -5,6 +5,7 @@ import com.terrasystem.moiaxcusas.entity.*;
 import com.terrasystem.moiaxcusas.exception.*;
 import com.terrasystem.moiaxcusas.repository.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +24,11 @@ public class ReviewService {
         return reviewRepository.findByProductId(productId, pageable).map(this::toResponse);
     }
 
+    @Transactional(readOnly = true)
+    public Page<ReviewResponse> findByUser(UUID userId, Pageable pageable) {
+        return reviewRepository.findByUserId(userId, pageable).map(this::toResponse);
+    }
+
     @Transactional
     public ReviewResponse create(UUID userId, UUID productId, ReviewRequest req) {
         if (reviewRepository.existsByUserIdAndProductId(userId, productId)) {
@@ -38,7 +44,11 @@ public class ReviewService {
                 .rating(req.rating())
                 .comment(req.comment())
                 .build();
-        return toResponse(reviewRepository.save(review));
+        try {
+            return toResponse(reviewRepository.save(review));
+        } catch (DataIntegrityViolationException e) {
+            throw new BusinessException("You have already reviewed this product");
+        }
     }
 
     @Transactional

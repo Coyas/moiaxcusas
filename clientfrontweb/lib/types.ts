@@ -9,6 +9,8 @@ export interface Product {
   categoryName: string | null
   imageUrls: string[]
   createdAt: string
+  avgRating: number | null
+  reviewCount: number | null
 }
 
 export interface Category {
@@ -35,6 +37,11 @@ export interface OrderItem {
   unitPrice: number
 }
 
+export interface OrderStatusHistoryEntry {
+  status: string
+  changedAt: string
+}
+
 export interface Order {
   id: string
   status: string
@@ -43,6 +50,7 @@ export interface Order {
   items: OrderItem[]
   paymentStatus: string | null
   createdAt: string
+  statusHistory: OrderStatusHistoryEntry[]
 }
 
 export interface Address {

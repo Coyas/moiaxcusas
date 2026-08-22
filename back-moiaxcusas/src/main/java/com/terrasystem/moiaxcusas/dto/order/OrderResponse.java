@@ -12,5 +12,6 @@ public record OrderResponse(
     UUID addressId,
     List<OrderItemResponse> items,
     String paymentStatus,
-    Instant createdAt
+    Instant createdAt,
+    List<OrderStatusHistoryResponse> statusHistory
 ) {}
