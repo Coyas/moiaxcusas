@@ -1,7 +1,9 @@
 package com.terrasystem.moiaxcusas.controller;
 
 import com.terrasystem.moiaxcusas.dto.auth.*;
+import com.terrasystem.moiaxcusas.security.LoginRateLimiter;
 import com.terrasystem.moiaxcusas.service.AuthService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.*;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final AuthService authService;
+    private final LoginRateLimiter loginRateLimiter;
 
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest req) {
@@ -22,8 +25,12 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest req) {
-        return ResponseEntity.ok(authService.login(req));
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest req, HttpServletRequest httpRequest) {
+        String clientKey = httpRequest.getRemoteAddr();
+        loginRateLimiter.checkAllowed(clientKey);
+        AuthResponse response = authService.login(req);
+        loginRateLimiter.reset(clientKey);
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/me")

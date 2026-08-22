@@ -58,11 +58,10 @@ public class OrderService {
         for (OrderItemRequest itemReq : req.items()) {
             Product product = productRepository.findById(itemReq.productId())
                     .orElseThrow(() -> new ResourceNotFoundException("Product not found: " + itemReq.productId()));
-            if (product.getStock() < itemReq.quantity()) {
-                throw new BusinessException("Insufficient stock for: " + product.getName());
+            int updated = productRepository.decrementStock(product.getId(), itemReq.quantity());
+            if (updated == 0) {
+                throw new BusinessException("Stock insuficiente para: " + product.getName());
             }
-            product.setStock(product.getStock() - itemReq.quantity());
-            productRepository.save(product);
 
             OrderItem item = new OrderItem();
             item.setOrder(order);

@@ -16,10 +16,10 @@ _Necessário antes de considerar a plataforma funcional para utilizadores reais.
 
 ### Qualidade & Robustez
 
-- [ ] **Páginas de erro** — criar `not-found.tsx` e `error.tsx` nos dois frontends para rotas inválidas e erros de runtime
-- [ ] **Validação de stock no checkout** — verificar disponibilidade antes de confirmar encomenda; devolver erro claro se um item ficou sem stock
-- [ ] **Testes do backend** — `src/test/` está vazio; escrever testes unitários nos services e testes de integração nos controllers principais (Auth, Products, Orders)
-- [ ] **Rate limiting no login** — proteger `POST /api/auth/login` contra brute force (ex: Spring's `@RateLimiter` ou Bucket4j)
+- [x] **Páginas de erro** — `not-found.tsx` e `error.tsx` criados nos dois frontends
+- [x] **Validação de stock no checkout** — decremento atómico de stock (`UPDATE ... WHERE stock >= :qty`) no `ProductRepository`/`OrderService`, evita overselling em concorrência; erro claro "Stock insuficiente" quando falha
+- [x] **Testes do backend** — testes unitários (services) e de integração (Auth, Products, Orders) com Testcontainers/MockMvc; 23 testes a passar
+- [x] **Rate limiting no login** — `LoginRateLimiter` em memória, 5 tentativas/minuto por IP, `POST /api/auth/login` protegido (429 ao exceder)
 
 ### Produção
 
