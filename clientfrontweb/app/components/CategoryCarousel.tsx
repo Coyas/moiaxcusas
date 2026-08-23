@@ -53,6 +53,10 @@ export default function CategoryCarousel({ categories }: { categories: Category[
   }
 
   const visible = categories.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE)
+  // Pad the last page out to a full PAGE_SIZE with invisible placeholders so every page
+  // renders the same number of grid rows — otherwise a shorter final page shrinks the
+  // section and the content below jumps up when paging into it.
+  const placeholderCount = PAGE_SIZE - visible.length
   const atStart = page === 0
   const atEnd = page === totalPages - 1
 
@@ -64,6 +68,12 @@ export default function CategoryCarousel({ categories }: { categories: Category[
           className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 animate-carousel-page"
         >
           {visible.map(cat => <CategoryCard key={cat.id} category={cat} />)}
+          {Array.from({ length: placeholderCount }, (_, i) => (
+            <div key={`placeholder-${i}`} aria-hidden="true" className="invisible flex flex-col items-center gap-3 p-5 rounded-2xl border border-transparent">
+              <span className="text-3xl">🏷️</span>
+              <span className="text-sm font-semibold leading-tight">&nbsp;</span>
+            </div>
+          ))}
         </div>
       </div>
 
