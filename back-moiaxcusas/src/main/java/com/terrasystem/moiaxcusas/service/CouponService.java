@@ -72,7 +72,9 @@ public class CouponService {
         return discount;
     }
 
-    private Coupon validate(String code) {
+    /** Checks the coupon exists, is active, unexpired and not exhausted — without registering a use. */
+    @Transactional(readOnly = true)
+    public Coupon validate(String code) {
         Coupon coupon = couponRepository.findByCodeIgnoreCase(code)
                 .orElseThrow(() -> new BusinessException("Cupão inválido"));
         if (!coupon.isActive()) throw new BusinessException("Cupão inativo");

@@ -5,11 +5,14 @@ import type { Metadata } from 'next'
 import { getProduct, getProductReviews } from '@/lib/api'
 import { getWishlist } from '@/app/actions/wishlist'
 import { formatPrice, formatDate } from '@/lib/utils'
+import { getLocale } from '@/lib/locale'
+import { getDictionary } from '@/lib/i18n'
 import AddToCartButton from '../../components/AddToCartButton'
 import WishlistButton from '../../components/WishlistButton'
 import ReviewStars from '../../components/ReviewStars'
 import ReviewForm from '../../components/ReviewForm'
 import ImageGallery from '../../components/ImageGallery'
+import NotifyMeForm from '../../components/NotifyMeForm'
 
 interface Props {
   params: Promise<{ id: string }>
@@ -48,6 +51,8 @@ export default async function ProductDetailPage({ params }: Props) {
   const { id } = await params
   const store = await cookies()
   const isLoggedIn = !!store.get('token')?.value
+  const locale = await getLocale()
+  const dict = getDictionary(locale)
 
   const [product, reviewsPage, wishlist] = await Promise.all([
     getProduct(id).catch(() => null),
@@ -148,6 +153,7 @@ export default async function ProductDetailPage({ params }: Props) {
                 Esgotado
               </span>
             )}
+            {product.stock === 0 && <NotifyMeForm productId={product.id} dict={dict.notifyMe} />}
           </div>
 
           {/* Cart button */}

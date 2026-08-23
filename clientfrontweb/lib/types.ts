@@ -52,6 +52,18 @@ export interface OrderStatusHistoryEntry {
   changedAt: string
 }
 
+export interface Shipment {
+  id: string
+  orderId: string
+  carrier: string
+  status: string
+  trackingNumber: string | null
+  trackingUrl: string | null
+  createdAt: string
+  dispatchedAt: string | null
+  deliveredAt: string | null
+}
+
 export interface Order {
   id: string
   status: string
@@ -61,8 +73,7 @@ export interface Order {
   paymentStatus: string | null
   createdAt: string
   statusHistory: OrderStatusHistoryEntry[]
-  trackingNumber: string | null
-  carrier: string | null
+  shipment: Shipment | null
   couponCode: string | null
   discountAmount: number
 }

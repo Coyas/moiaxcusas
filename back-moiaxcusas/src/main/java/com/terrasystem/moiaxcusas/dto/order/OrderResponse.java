@@ -1,5 +1,6 @@
 package com.terrasystem.moiaxcusas.dto.order;
 
+import com.terrasystem.moiaxcusas.dto.shipment.ShipmentResponse;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -14,8 +15,7 @@ public record OrderResponse(
     String paymentStatus,
     Instant createdAt,
     List<OrderStatusHistoryResponse> statusHistory,
-    String trackingNumber,
-    String carrier,
+    ShipmentResponse shipment,
     String couponCode,
     BigDecimal discountAmount
 ) {}

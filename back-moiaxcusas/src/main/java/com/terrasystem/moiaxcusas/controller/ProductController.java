@@ -1,7 +1,9 @@
 package com.terrasystem.moiaxcusas.controller;
 
 import com.terrasystem.moiaxcusas.dto.product.*;
+import com.terrasystem.moiaxcusas.dto.stock.NotifyMeRequest;
 import com.terrasystem.moiaxcusas.service.ProductService;
+import com.terrasystem.moiaxcusas.service.StockNotificationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
@@ -18,6 +20,7 @@ import java.util.UUID;
 public class ProductController {
 
     private final ProductService productService;
+    private final StockNotificationService stockNotificationService;
 
     @GetMapping
     public ResponseEntity<Page<ProductResponse>> findAll(
@@ -84,6 +87,12 @@ public class ProductController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> bulkUpdate(@Valid @RequestBody BulkProductUpdateRequest req) {
         productService.bulkUpdate(req);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/notify-me")
+    public ResponseEntity<Void> notifyMe(@PathVariable UUID id, @Valid @RequestBody NotifyMeRequest req) {
+        stockNotificationService.register(id, req.email());
         return ResponseEntity.noContent().build();
     }
 

@@ -40,12 +40,6 @@ public class Order {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    @Column(name = "tracking_number")
-    private String trackingNumber;
-
-    @Column
-    private String carrier;
-
     @Column(name = "coupon_code")
     private String couponCode;
 
@@ -53,12 +47,18 @@ public class Order {
     @Builder.Default
     private BigDecimal discountAmount = BigDecimal.ZERO;
 
+    @Column(name = "abandoned_reminder_sent_at")
+    private Instant abandonedReminderSentAt;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<OrderItem> items = new ArrayList<>();
 
     @OneToOne(mappedBy = "order", cascade = CascadeType.ALL)
     private Payment payment;
+
+    @OneToOne(mappedBy = "order")
+    private Shipment shipment;
 
     @PrePersist
     protected void onCreate() {

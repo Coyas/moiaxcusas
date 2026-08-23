@@ -1,6 +1,7 @@
 package com.terrasystem.moiaxcusas.service;
 
 import com.terrasystem.moiaxcusas.dto.order.*;
+import com.terrasystem.moiaxcusas.dto.shipment.ShipmentResponse;
 import com.terrasystem.moiaxcusas.entity.*;
 import com.terrasystem.moiaxcusas.entity.enums.*;
 import com.terrasystem.moiaxcusas.exception.*;
@@ -176,14 +177,6 @@ public class OrderService {
         return value;
     }
 
-    @Transactional
-    public OrderResponse updateTracking(UUID id, String trackingNumber, String carrier) {
-        Order order = getOrder(id);
-        order.setTrackingNumber(trackingNumber);
-        order.setCarrier(carrier);
-        return toResponse(orderRepository.save(order));
-    }
-
     /**
      * REFUNDED is allowed from any state. CANCELLED is allowed from any state except DELIVERED —
      * once an order has been delivered, REFUNDED is the correct way to reverse it, not CANCELLED.
@@ -230,11 +223,17 @@ public class OrderService {
                 .findByOrderIdOrderByChangedAtAsc(o.getId()).stream()
                 .map(h -> new OrderStatusHistoryResponse(h.getStatus().name(), h.getChangedAt()))
                 .toList();
+        ShipmentResponse shipment = o.getShipment() != null ? toShipmentResponse(o.getShipment()) : null;
         return new OrderResponse(
                 o.getId(), o.getStatus().name(), o.getTotal(),
                 o.getAddress() != null ? o.getAddress().getId() : null,
                 items, paymentStatus, o.getCreatedAt(), history,
-                o.getTrackingNumber(), o.getCarrier(),
-                o.getCouponCode(), o.getDiscountAmount());
+                shipment, o.getCouponCode(), o.getDiscountAmount());
+    }
+
+    private ShipmentResponse toShipmentResponse(Shipment s) {
+        return new ShipmentResponse(
+                s.getId(), s.getOrder().getId(), s.getCarrier().name(), s.getStatus().name(),
+                s.getTrackingNumber(), s.getTrackingUrl(), s.getCreatedAt(), s.getDispatchedAt(), s.getDeliveredAt());
     }
 }

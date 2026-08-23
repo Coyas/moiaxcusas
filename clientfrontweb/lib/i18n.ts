@@ -14,6 +14,26 @@ const dictionaries = {
     footer: {
       rights: 'Todos os direitos reservados.',
     },
+    newsletter: {
+      title: 'Fica a par das novidades',
+      subtitle: 'Subscreve a nossa newsletter e recebe promoções em primeira mão.',
+      placeholder: 'O teu email',
+      subscribe: 'Subscrever',
+      subscribing: 'A subscrever...',
+      success: 'Subscrito com sucesso! 🎉',
+      unsubscribeTitle: 'Cancelar subscrição',
+      unsubscribeSubtitle: 'Lamentamos ver-te partir. Indica o teu email para cancelar a subscrição da newsletter.',
+      unsubscribe: 'Cancelar subscrição',
+      unsubscribing: 'A cancelar...',
+      unsubscribeSuccess: 'A tua subscrição foi cancelada.',
+    },
+    notifyMe: {
+      title: 'Avisar quando disponível',
+      placeholder: 'O teu email',
+      button: 'Avisar-me',
+      sending: 'A registar...',
+      success: 'Pronto! Avisamos-te assim que voltar ao stock.',
+    },
     home: {
       badge: 'O marketplace português de confiança',
       titleLine1: 'Descobre produtos',
@@ -53,6 +73,26 @@ const dictionaries = {
     },
     footer: {
       rights: 'All rights reserved.',
+    },
+    newsletter: {
+      title: 'Stay up to date',
+      subtitle: 'Subscribe to our newsletter and get promotions first.',
+      placeholder: 'Your email',
+      subscribe: 'Subscribe',
+      subscribing: 'Subscribing...',
+      success: 'Subscribed successfully! 🎉',
+      unsubscribeTitle: 'Unsubscribe',
+      unsubscribeSubtitle: "Sorry to see you go. Enter your email to unsubscribe from the newsletter.",
+      unsubscribe: 'Unsubscribe',
+      unsubscribing: 'Unsubscribing...',
+      unsubscribeSuccess: 'Your subscription has been cancelled.',
+    },
+    notifyMe: {
+      title: 'Notify me when available',
+      placeholder: 'Your email',
+      button: 'Notify me',
+      sending: 'Registering...',
+      success: "Done! We'll let you know as soon as it's back in stock.",
     },
     home: {
       badge: 'The Portuguese marketplace you can trust',

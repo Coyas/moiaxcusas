@@ -26,6 +26,8 @@ public class ProductService {
     private final CategoryRepository categoryRepository;
     private final ReviewRepository reviewRepository;
     private final ProductVariantRepository productVariantRepository;
+    private final StockNotificationService stockNotificationService;
+    private final WishlistNotificationService wishlistNotificationService;
 
     @Transactional(readOnly = true)
     public Page<ProductResponse> findAll(BigDecimal minPrice, BigDecimal maxPrice, Pageable pageable) {
@@ -80,12 +82,24 @@ public class ProductService {
     @Transactional
     public ProductResponse update(UUID id, ProductRequest req) {
         Product product = getProduct(id);
+        int oldStock = product.getStock();
+        BigDecimal oldPrice = product.getPrice();
+
         product.setName(req.name());
         product.setDescription(req.description());
         product.setPrice(req.price());
         product.setStock(req.stock());
         product.setCategory(resolveCategory(req.categoryId()));
-        return toResponse(productRepository.save(product));
+        Product saved = productRepository.save(product);
+
+        if (oldStock <= 0 && saved.getStock() > 0) {
+            stockNotificationService.notifyBackInStock(saved);
+        }
+        if (saved.getPrice().compareTo(oldPrice) < 0) {
+            wishlistNotificationService.notifyPriceDrop(saved, oldPrice);
+        }
+
+        return toResponse(saved);
     }
 
     @Transactional

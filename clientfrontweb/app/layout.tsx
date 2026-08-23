@@ -4,6 +4,7 @@ import './globals.css'
 import { CartProvider, CompareProvider, ThemeProvider } from './providers'
 import Header from './components/Header'
 import CompareBar from './components/CompareBar'
+import NewsletterForm from './components/NewsletterForm'
 import { getMe } from '@/lib/api'
 import { getLocale } from '@/lib/locale'
 import { getDictionary } from '@/lib/i18n'
@@ -41,9 +42,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <CompareProvider>
               <Header user={user} locale={locale} />
               <main className="flex-1">{children}</main>
-              <footer className="border-t border-border py-8 mt-16">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm text-muted-foreground text-[var(--color-muted)]">
-                  © {new Date().getFullYear()} MoiaxCusas. {dict.footer.rights}
+              <footer className="border-t border-border py-12 mt-16">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center gap-4 text-center">
+                  <div>
+                    <h2 className="font-serif text-xl text-[var(--foreground)]">{dict.newsletter.title}</h2>
+                    <p className="text-sm text-[var(--color-muted)] mt-1">{dict.newsletter.subtitle}</p>
+                  </div>
+                  <NewsletterForm dict={dict.newsletter} />
+                  <div className="text-sm text-muted-foreground text-[var(--color-muted)] pt-4 mt-4 border-t border-border w-full">
+                    © {new Date().getFullYear()} MoiaxCusas. {dict.footer.rights}
+                  </div>
                 </div>
               </footer>
               <CompareBar />

@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { getOrder, getReturnRequest } from '@/lib/api'
-import { formatPrice, formatDate, getStatusLabel } from '@/lib/utils'
+import { formatPrice, formatDate, getStatusLabel, getCarrierLabel } from '@/lib/utils'
 import OrderStatusTimeline from '@/app/components/OrderStatusTimeline'
 import ReturnRequestSection from './ReturnRequestSection'
 
@@ -61,12 +61,28 @@ export default async function PedidoDetailPage({ params }: Props) {
         <div className="px-6 py-5">
           <OrderStatusTimeline history={order.statusHistory} currentStatus={order.status} />
         </div>
-        {order.trackingNumber && (
-          <div className="px-6 py-4 border-t border-gray-100 bg-gray-50">
+        {order.shipment && (
+          <div className="px-6 py-4 border-t border-gray-100 bg-gray-50 space-y-1">
             <p className="text-sm text-gray-600">
-              <span className="font-medium text-gray-900">Nº de rastreio:</span> {order.trackingNumber}
-              {order.carrier && <span className="text-gray-400"> · {order.carrier}</span>}
+              <span className="font-medium text-gray-900">Transportadora:</span> {getCarrierLabel(order.shipment.carrier)}
             </p>
+            {order.shipment.trackingNumber && (
+              <p className="text-sm text-gray-600">
+                <span className="font-medium text-gray-900">Nº de rastreio:</span>{' '}
+                {order.shipment.trackingUrl ? (
+                  <a
+                    href={order.shipment.trackingUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[var(--color-brand)] hover:underline"
+                  >
+                    {order.shipment.trackingNumber}
+                  </a>
+                ) : (
+                  order.shipment.trackingNumber
+                )}
+              </p>
+            )}
           </div>
         )}
       </div>

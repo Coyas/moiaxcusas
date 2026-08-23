@@ -1,6 +1,7 @@
 package com.terrasystem.moiaxcusas.controller;
 
 import com.terrasystem.moiaxcusas.dto.order.*;
+import com.terrasystem.moiaxcusas.dto.shipment.*;
 import com.terrasystem.moiaxcusas.service.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +20,7 @@ public class OrderController {
 
     private final OrderService orderService;
     private final UserService userService;
+    private final ShipmentService shipmentService;
 
     @GetMapping("/orders")
     public ResponseEntity<Page<OrderResponse>> myOrders(
@@ -64,12 +66,24 @@ public class OrderController {
         return ResponseEntity.ok(orderService.updateStatus(id, status));
     }
 
-    @PutMapping("/orders/{id}/tracking")
+    @PostMapping("/admin/orders/{id}/shipment")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<OrderResponse> updateTracking(
-            @PathVariable UUID id,
-            @RequestParam String trackingNumber,
-            @RequestParam(required = false) String carrier) {
-        return ResponseEntity.ok(orderService.updateTracking(id, trackingNumber, carrier));
+    public ResponseEntity<ShipmentResponse> dispatchShipment(
+            @PathVariable UUID id, @Valid @RequestBody ShipmentDispatchRequest req) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(shipmentService.dispatch(id, req));
+    }
+
+    @PutMapping("/admin/shipments/{id}/status")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ShipmentResponse> updateShipmentStatus(
+            @PathVariable UUID id, @RequestParam String status) {
+        return ResponseEntity.ok(shipmentService.updateStatus(id, status));
+    }
+
+    @PutMapping("/admin/shipments/{id}/tracking")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ShipmentResponse> updateShipmentTracking(
+            @PathVariable UUID id, @Valid @RequestBody ShipmentTrackingRequest req) {
+        return ResponseEntity.ok(shipmentService.updateTracking(id, req));
     }
 }

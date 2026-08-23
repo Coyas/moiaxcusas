@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers'
-import type { PageResponse, Product, Category, Order, User, Review, ReturnRequest, AnalyticsSummary, Coupon } from './types'
+import type { PageResponse, Product, Category, Order, User, Review, ReturnRequest, AnalyticsSummary, Coupon, NewsletterSubscriber, NewsletterCampaign } from './types'
 
 const BASE = process.env.API_URL ?? 'http://localhost:8090'
 
@@ -86,4 +86,13 @@ export async function getAnalyticsSummary(days = 30, topProductsLimit = 5): Prom
 // Coupons
 export async function getCoupons(page = 0, size = 20): Promise<PageResponse<Coupon>> {
   return get(`/api/admin/coupons?page=${page}&size=${size}`)
+}
+
+// Newsletter
+export async function getNewsletterSubscribers(page = 0, size = 20): Promise<PageResponse<NewsletterSubscriber>> {
+  return get(`/api/admin/newsletter/subscribers?page=${page}&size=${size}`)
+}
+
+export async function getNewsletterCampaigns(page = 0, size = 20): Promise<PageResponse<NewsletterCampaign>> {
+  return get(`/api/admin/newsletter/campaigns?page=${page}&size=${size}`)
 }

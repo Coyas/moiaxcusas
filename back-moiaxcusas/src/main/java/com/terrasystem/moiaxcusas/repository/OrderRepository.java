@@ -16,6 +16,9 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
     Page<Order> findByStatus(OrderStatus status, Pageable pageable);
     boolean existsByIdAndUserId(UUID id, UUID userId);
 
+    /** Orders stuck in a state since before the cutoff, never yet reminded — candidates for an abandoned-cart email. */
+    List<Order> findByStatusAndCreatedAtBeforeAndAbandonedReminderSentAtIsNull(OrderStatus status, Instant cutoff);
+
     /** [day, revenue, orderCount] per calendar day, orders not cancelled, since a given instant. */
     @Query(value = """
             SELECT CAST(o.created_at AS date) AS day, SUM(o.total) AS revenue, COUNT(*) AS order_count

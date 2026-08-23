@@ -28,6 +28,18 @@ export interface OrderItem {
   variantName: string | null
 }
 
+export interface Shipment {
+  id: string
+  orderId: string
+  carrier: string
+  status: string
+  trackingNumber: string | null
+  trackingUrl: string | null
+  createdAt: string
+  dispatchedAt: string | null
+  deliveredAt: string | null
+}
+
 export interface Order {
   id: string
   status: string
@@ -36,8 +48,7 @@ export interface Order {
   items: OrderItem[]
   paymentStatus: string | null
   createdAt: string
-  trackingNumber: string | null
-  carrier: string | null
+  shipment: Shipment | null
   couponCode: string | null
   discountAmount: number
 }
@@ -100,6 +111,22 @@ export interface TopProduct {
 export interface AnalyticsSummary {
   dailyRevenue: DailyRevenuePoint[]
   topProducts: TopProduct[]
+}
+
+export interface NewsletterSubscriber {
+  id: string
+  email: string
+  active: boolean
+  createdAt: string
+}
+
+export interface NewsletterCampaign {
+  id: string
+  subject: string
+  body: string
+  recipientCount: number
+  couponCode: string | null
+  sentAt: string
 }
 
 export interface PageResponse<T> {

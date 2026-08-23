@@ -16,6 +16,18 @@ export function getStatusLabel(status: string): { label: string; color: string }
     PAID:      { label: 'Pago',        color: 'bg-green-100 text-green-800'  },
     UNPAID:    { label: 'Por pagar',   color: 'bg-yellow-100 text-yellow-800' },
     REFUNDED:  { label: 'Reembolsado', color: 'bg-gray-100 text-gray-800'   },
+    DISPATCHED:  { label: 'Despachado',  color: 'bg-blue-100 text-blue-800' },
+    IN_TRANSIT:  { label: 'Em trânsito', color: 'bg-purple-100 text-purple-800' },
+    FAILED:      { label: 'Falhou',      color: 'bg-red-100 text-red-800' },
   }
   return map[status] ?? { label: status, color: 'bg-gray-100 text-gray-600' }
+}
+
+export function getCarrierLabel(carrier: string): string {
+  const map: Record<string, string> = {
+    MANUAL: 'Estafeta próprio',
+    CTT: 'CTT',
+    UBER_DIRECT: 'Uber Direct',
+  }
+  return map[carrier] ?? carrier
 }
