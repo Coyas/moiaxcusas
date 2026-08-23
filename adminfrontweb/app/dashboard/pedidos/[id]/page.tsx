@@ -6,14 +6,21 @@ import { updateOrderStatus, updateOrderTracking } from '../../../actions/order'
 
 const ORDER_STATUSES = ['PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED', 'REFUNDED']
 
-// Happy-path lifecycle: each step only unlocks once the previous one is active. CANCELLED and
-// REFUNDED sit outside this chain and stay available from any state (mirrors the backend rule
-// in OrderService.assertValidTransition).
+// Happy-path lifecycle: each step only unlocks once the previous one is active. REFUNDED sits
+// outside this chain and stays available from any state; CANCELLED does too, except once the
+// order has been DELIVERED — at that point REFUNDED is the correct way to reverse it (mirrors
+// the backend rule in OrderService.assertValidTransition).
 const FORWARD_FLOW = ['PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED']
 
 function statusButtonState(currentStatus: string, target: string): { disabled: boolean; reason?: string } {
   if (target === currentStatus) return { disabled: true }
-  if (target === 'CANCELLED' || target === 'REFUNDED') return { disabled: false }
+  if (target === 'REFUNDED') return { disabled: false }
+  if (target === 'CANCELLED') {
+    if (currentStatus === 'DELIVERED') {
+      return { disabled: true, reason: 'Uma encomenda entregue não pode ser cancelada — usa Reembolsado' }
+    }
+    return { disabled: false }
+  }
 
   const currentIndex = FORWARD_FLOW.indexOf(currentStatus)
   const targetIndex = FORWARD_FLOW.indexOf(target)

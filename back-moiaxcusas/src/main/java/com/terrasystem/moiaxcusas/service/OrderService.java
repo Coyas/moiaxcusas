@@ -185,12 +185,19 @@ public class OrderService {
     }
 
     /**
-     * CANCELLED and REFUNDED are allowed from any state. Otherwise the order must move exactly one
-     * step forward along FORWARD_FLOW (PENDING → CONFIRMED → SHIPPED → DELIVERED) — no skipping
-     * ahead and no going back.
+     * REFUNDED is allowed from any state. CANCELLED is allowed from any state except DELIVERED —
+     * once an order has been delivered, REFUNDED is the correct way to reverse it, not CANCELLED.
+     * Otherwise the order must move exactly one step forward along FORWARD_FLOW
+     * (PENDING → CONFIRMED → SHIPPED → DELIVERED) — no skipping ahead and no going back.
      */
     private void assertValidTransition(OrderStatus current, OrderStatus next) {
-        if (next == OrderStatus.CANCELLED || next == OrderStatus.REFUNDED) return;
+        if (next == OrderStatus.REFUNDED) return;
+        if (next == OrderStatus.CANCELLED) {
+            if (current == OrderStatus.DELIVERED) {
+                throw new BusinessException("Uma encomenda entregue não pode ser cancelada — usa Reembolsado.");
+            }
+            return;
+        }
         int currentIndex = FORWARD_FLOW.indexOf(current);
         int nextIndex = FORWARD_FLOW.indexOf(next);
         if (currentIndex == -1 || nextIndex != currentIndex + 1) {

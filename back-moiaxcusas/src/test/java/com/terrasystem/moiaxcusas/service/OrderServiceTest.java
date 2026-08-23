@@ -129,7 +129,7 @@ class OrderServiceTest {
     }
 
     @Test
-    void updateStatusToCancelledIsAllowedFromAnyState() {
+    void updateStatusToCancelledIsAllowedBeforeDelivery() {
         UUID orderId = UUID.randomUUID();
         Order order = Order.builder().id(orderId).status(OrderStatus.SHIPPED).total(BigDecimal.TEN).build();
 
@@ -139,6 +139,19 @@ class OrderServiceTest {
         OrderResponse response = orderService.updateStatus(orderId, "CANCELLED");
 
         assertThat(response.status()).isEqualTo("CANCELLED");
+    }
+
+    @Test
+    void updateStatusToCancelledIsRejectedOnceDelivered() {
+        UUID orderId = UUID.randomUUID();
+        Order order = Order.builder().id(orderId).status(OrderStatus.DELIVERED).total(BigDecimal.TEN).build();
+
+        when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
+
+        assertThatThrownBy(() -> orderService.updateStatus(orderId, "CANCELLED"))
+                .isInstanceOf(BusinessException.class);
+
+        verify(orderRepository, never()).save(any());
     }
 
     @Test
