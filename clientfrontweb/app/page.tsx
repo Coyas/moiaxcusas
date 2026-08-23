@@ -2,25 +2,10 @@ import Link from 'next/link'
 import { getProducts, getFeaturedProducts, getCategories } from '@/lib/api'
 import ProductCard from './components/ProductCard'
 import SearchInput from './components/SearchInput'
+import CategoryCarousel from './components/CategoryCarousel'
 import { getLocale } from '@/lib/locale'
 import { getDictionary } from '@/lib/i18n'
 import type { Category } from '@/lib/types'
-
-const CATEGORY_ICONS: Record<string, string> = {
-  eletrónica: '💻', electronica: '💻', tecnologia: '💻',
-  moda: '👗', roupa: '👗', vestuário: '👗',
-  desporto: '⚽', fitness: '🏋️', exercício: '🏋️',
-  casa: '🏠', decoração: '🛋️', móveis: '🛋️',
-  livros: '📚', cultura: '📚',
-  brinquedos: '🧸', jogos: '🎮',
-  beleza: '✨', cosmética: '💄',
-  alimentação: '🛒', comida: '🍽️',
-}
-
-function getCategoryIcon(name: string) {
-  const key = name.toLowerCase()
-  return Object.entries(CATEGORY_ICONS).find(([k]) => key.includes(k))?.[1] ?? '🏷️'
-}
 
 const PERK_ICONS = [
   <svg key="0" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
@@ -146,21 +131,7 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          {/* Horizontal scroll on mobile, grid on desktop */}
-          <div className="flex gap-3 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 sm:overflow-visible">
-            {rootCategories.map(cat => (
-              <Link
-                key={cat.id}
-                href={`/produtos?categoria=${cat.id}`}
-                className="group shrink-0 sm:shrink flex flex-col items-center gap-3 p-5 bg-white rounded-2xl border border-[var(--color-border)] hover:border-[var(--color-brand)] hover:shadow-md transition-all duration-200 text-center min-w-[120px] sm:min-w-0"
-              >
-                <span className="text-3xl">{getCategoryIcon(cat.name)}</span>
-                <span className="text-sm font-semibold text-gray-700 group-hover:text-[var(--color-brand)] transition-colors leading-tight">
-                  {cat.name}
-                </span>
-              </Link>
-            ))}
-          </div>
+          <CategoryCarousel categories={rootCategories} />
         </section>
       )}
 
