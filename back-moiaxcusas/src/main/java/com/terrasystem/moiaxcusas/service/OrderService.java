@@ -125,10 +125,15 @@ public class OrderService {
         return toResponse(saved);
     }
 
+    /** The happy-path order lifecycle; CANCELLED and REFUNDED sit outside it and are reachable from any state. */
+    private static final List<OrderStatus> FORWARD_FLOW =
+            List.of(OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.SHIPPED, OrderStatus.DELIVERED);
+
     @Transactional
     public OrderResponse updateStatus(UUID id, String status) {
         Order order = getOrder(id);
         OrderStatus newStatus = OrderStatus.valueOf(status.toUpperCase());
+        assertValidTransition(order.getStatus(), newStatus);
         order.setStatus(newStatus);
         Order saved = orderRepository.save(order);
         recordStatusChange(saved, newStatus);
@@ -177,6 +182,21 @@ public class OrderService {
         order.setTrackingNumber(trackingNumber);
         order.setCarrier(carrier);
         return toResponse(orderRepository.save(order));
+    }
+
+    /**
+     * CANCELLED and REFUNDED are allowed from any state. Otherwise the order must move exactly one
+     * step forward along FORWARD_FLOW (PENDING → CONFIRMED → SHIPPED → DELIVERED) — no skipping
+     * ahead and no going back.
+     */
+    private void assertValidTransition(OrderStatus current, OrderStatus next) {
+        if (next == OrderStatus.CANCELLED || next == OrderStatus.REFUNDED) return;
+        int currentIndex = FORWARD_FLOW.indexOf(current);
+        int nextIndex = FORWARD_FLOW.indexOf(next);
+        if (currentIndex == -1 || nextIndex != currentIndex + 1) {
+            throw new BusinessException(
+                    "Transição de estado inválida: %s → %s".formatted(current, next));
+        }
     }
 
     private void recordStatusChange(Order order, OrderStatus status) {

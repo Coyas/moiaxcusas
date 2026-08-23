@@ -6,6 +6,30 @@ import { updateOrderStatus, updateOrderTracking } from '../../../actions/order'
 
 const ORDER_STATUSES = ['PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED', 'REFUNDED']
 
+// Happy-path lifecycle: each step only unlocks once the previous one is active. CANCELLED and
+// REFUNDED sit outside this chain and stay available from any state (mirrors the backend rule
+// in OrderService.assertValidTransition).
+const FORWARD_FLOW = ['PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED']
+
+function statusButtonState(currentStatus: string, target: string): { disabled: boolean; reason?: string } {
+  if (target === currentStatus) return { disabled: true }
+  if (target === 'CANCELLED' || target === 'REFUNDED') return { disabled: false }
+
+  const currentIndex = FORWARD_FLOW.indexOf(currentStatus)
+  const targetIndex = FORWARD_FLOW.indexOf(target)
+  if (currentIndex === -1) {
+    // current status is CANCELLED/REFUNDED — the forward flow is frozen from there
+    return { disabled: true, reason: 'Encomenda cancelada ou reembolsada' }
+  }
+  if (targetIndex === currentIndex + 1) return { disabled: false }
+  return {
+    disabled: true,
+    reason: targetIndex < currentIndex
+      ? 'Não é possível recuar no estado da encomenda'
+      : `Ativa primeiro o estado "${FORWARD_FLOW[currentIndex + 1]}"`,
+  }
+}
+
 export default async function PedidoDetailPage({
   params,
 }: {
@@ -92,21 +116,28 @@ export default async function PedidoDetailPage({
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
           <h2 className="text-sm font-semibold text-gray-700 mb-4">Atualizar Estado</h2>
           <div className="flex flex-wrap gap-2">
-            {ORDER_STATUSES.map(s => (
-              <form key={s} action={updateOrderStatus.bind(null, id, s)}>
-                <button
-                  type="submit"
-                  disabled={order.status === s}
-                  className={`px-4 py-2 text-sm font-medium rounded-lg border transition-colors ${
-                    order.status === s
-                      ? 'bg-indigo-600 text-white border-indigo-600 cursor-default'
-                      : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
-                  }`}
-                >
-                  {s}
-                </button>
-              </form>
-            ))}
+            {ORDER_STATUSES.map(s => {
+              const { disabled, reason } = statusButtonState(order.status, s)
+              const isCurrent = order.status === s
+              return (
+                <form key={s} action={updateOrderStatus.bind(null, id, s)}>
+                  <button
+                    type="submit"
+                    disabled={disabled}
+                    title={reason}
+                    className={`px-4 py-2 text-sm font-medium rounded-lg border transition-colors ${
+                      isCurrent
+                        ? 'bg-indigo-600 text-white border-indigo-600 cursor-default'
+                        : disabled
+                          ? 'bg-gray-50 text-gray-300 border-gray-200 cursor-not-allowed'
+                          : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                    }`}
+                  >
+                    {s}
+                  </button>
+                </form>
+              )
+            })}
           </div>
         </div>
 

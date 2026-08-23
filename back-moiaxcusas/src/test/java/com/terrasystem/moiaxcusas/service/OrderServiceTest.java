@@ -103,11 +103,9 @@ class OrderServiceTest {
     }
 
     @Test
-    void updateStatusToShippedAlsoGeneratesInvoice() {
-        // generateForOrder is idempotent, so it's safe (and necessary) to call it again here too:
-        // an admin may skip CONFIRMED and jump straight from PENDING to SHIPPED.
+    void updateStatusToShippedFromConfirmedAlsoGeneratesInvoice() {
         UUID orderId = UUID.randomUUID();
-        Order order = Order.builder().id(orderId).status(OrderStatus.PENDING).total(BigDecimal.TEN).build();
+        Order order = Order.builder().id(orderId).status(OrderStatus.CONFIRMED).total(BigDecimal.TEN).build();
 
         when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
         when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -128,5 +126,57 @@ class OrderServiceTest {
         orderService.updateStatus(orderId, "CANCELLED");
 
         verify(invoiceService, never()).generateForOrder(any());
+    }
+
+    @Test
+    void updateStatusToCancelledIsAllowedFromAnyState() {
+        UUID orderId = UUID.randomUUID();
+        Order order = Order.builder().id(orderId).status(OrderStatus.SHIPPED).total(BigDecimal.TEN).build();
+
+        when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
+        when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        OrderResponse response = orderService.updateStatus(orderId, "CANCELLED");
+
+        assertThat(response.status()).isEqualTo("CANCELLED");
+    }
+
+    @Test
+    void updateStatusToRefundedIsAllowedFromAnyState() {
+        UUID orderId = UUID.randomUUID();
+        Order order = Order.builder().id(orderId).status(OrderStatus.DELIVERED).total(BigDecimal.TEN).build();
+
+        when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
+        when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        OrderResponse response = orderService.updateStatus(orderId, "REFUNDED");
+
+        assertThat(response.status()).isEqualTo("REFUNDED");
+    }
+
+    @Test
+    void updateStatusRejectsSkippingAheadInTheForwardFlow() {
+        UUID orderId = UUID.randomUUID();
+        Order order = Order.builder().id(orderId).status(OrderStatus.PENDING).total(BigDecimal.TEN).build();
+
+        when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
+
+        assertThatThrownBy(() -> orderService.updateStatus(orderId, "SHIPPED"))
+                .isInstanceOf(BusinessException.class);
+
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void updateStatusRejectsMovingBackwardsInTheForwardFlow() {
+        UUID orderId = UUID.randomUUID();
+        Order order = Order.builder().id(orderId).status(OrderStatus.SHIPPED).total(BigDecimal.TEN).build();
+
+        when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
+
+        assertThatThrownBy(() -> orderService.updateStatus(orderId, "CONFIRMED"))
+                .isInstanceOf(BusinessException.class);
+
+        verify(orderRepository, never()).save(any());
     }
 }
