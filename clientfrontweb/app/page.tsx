@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import { getProducts, getFeaturedProducts, getCategories } from '@/lib/api'
-import ProductCard from './components/ProductCard'
 import SearchInput from './components/SearchInput'
 import CategoryCarousel from './components/CategoryCarousel'
+import ProductCarousel from './components/ProductCarousel'
 import { getLocale } from '@/lib/locale'
 import { getDictionary } from '@/lib/i18n'
 import type { Category } from '@/lib/types'
@@ -24,7 +24,7 @@ const PERK_ICONS = [
 
 export default async function HomePage() {
   const [featured, categories, locale] = await Promise.all([
-    getFeaturedProducts(8).catch(() => []),
+    getFeaturedProducts(24).catch(() => []),
     getCategories().catch(() => [] as Category[]),
     getLocale(),
   ])
@@ -148,11 +148,7 @@ export default async function HomePage() {
         </div>
 
         {featuredProducts.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
-            {featuredProducts.map(product => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          <ProductCarousel products={featuredProducts} />
         ) : (
           <div className="text-center py-20 bg-white rounded-2xl border border-[var(--color-border)]">
             <p className="text-gray-400">{dict.home.noProducts}</p>
