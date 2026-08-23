@@ -13,6 +13,22 @@ Monorepo com 4 serviços Docker:
 
 ---
 
+## Produção — plano de deployment
+
+Plano completo (com diagrama, custos e alternativa Kubernetes) em [`ecommerceStore.md`](./ecommerceStore.md). Resumo:
+
+| Componente | Destino | Domínio |
+|---|---|---|
+| `clientfrontweb` | Vercel | `moiaxcusas.com` |
+| `adminfrontweb` | Vercel | `admin.moiaxcusas.com` |
+| `back-moiaxcusas` | AWS Lightsail (contentor) | `api.moiaxcusas.com` |
+| PostgreSQL | AWS Lightsail Managed Database | — |
+| Imagens de produto | Amazon S3 + CloudFront (substitui o volume `uploads_data`) | — |
+
+Migrar para AWS EKS só faz sentido quando houver métricas reais de tráfego que justifiquem auto-scaling e alta disponibilidade — a imagem Docker do backend já corre sem alterações em qualquer um dos dois ambientes. Lista de tarefas de lançamento (pagamento real, faturação, deploy) está em [`TASKS.md`](./TASKS.md#-a-fazer) → secção "Lançamento em produção".
+
+---
+
 ## Arranque
 
 ```bash

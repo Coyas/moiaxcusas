@@ -52,7 +52,8 @@ _Necessário antes de considerar a plataforma funcional para utilizadores reais.
 - [x] **Comparação de produtos** — seleção até 3 produtos via `CompareProvider` (localStorage), barra flutuante e página `/produtos/comparar`
 - [x] **Moderação de reviews** — coluna `approved` (V6, default `false` para novas reviews); listagem pública e rating filtram por aprovadas; fila `/dashboard/reviews` no admin com aprovar/rejeitar
 - [x] **Notificações por email** — sistema interno simples (`LoggingEmailService`, regista a mensagem em vez de enviar por SMTP, que o projeto ainda não tem configurado): confirmação ao criar encomenda, aviso em SHIPPED/DELIVERED
-- [x] **Rastreamento de envio** — `trackingNumber`/`carrier` na encomenda (V6), formulário no admin, mostrado no detalhe da encomenda do cliente
+- [x] **Sistema de entregas — Nível 1** — entidade `Shipment` própria (V12, substitui o antigo `trackingNumber`/`carrier` solto na encomenda), fila "Por despachar"/"Envios em curso" em `/dashboard/entregas`, despacho com escolha de transportadora (MANUAL/CTT/UBER_DIRECT) que avança a encomenda para SHIPPED, progressão de estado (em trânsito/entregue/falhou) com cascata automática para DELIVERED
+- [x] **Sistema de marketing — Nível 1** — newsletter (subscrição pública + campanhas no admin, com opção de anexar cupão), lembrete de carrinho abandonado (job agendado), aviso de "voltou ao stock", aviso de descida de preço na wishlist
 - [x] **Fluxo de devoluções** — `return_requests` (V6): cliente pede devolução em encomendas entregues, admin aprova (→ estado REFUNDED) ou rejeita em `/dashboard/devolucoes`
 
 ### Funcionalidades de admin
@@ -78,15 +79,23 @@ _Necessário antes de considerar a plataforma funcional para utilizadores reais.
 
 ## 🟡 Recomendado
 
-_Melhora significativamente a experiência; implementar na próxima iteração._
+_Melhora significativamente a experiência; implementar na próxima iteração. Nenhum destes precisa de conta externa nova._
+
+- [ ] **Entregas — Nível 2** — múltiplos "providers" simulados (CTT, Uber Direct) que geram nºs de rastreio fake e simulam a progressão de estado via job agendado, para testar o fluxo completo sem custos nem contas
+- [ ] **Marketing — Nível 2** — banners promocionais dedicados na homepage, códigos de referência/afiliados, sugestões de cross-sell na ficha do produto/carrinho
+- [ ] **Pesquisa melhorada** — full-text search com filtros combinados (categoria + preço + avaliação), a substituir o `LIKE` simples atual
+- [ ] **CI automatizado** — pipeline (GitHub Actions) a correr a suite Gradle e os builds Next.js em cada PR, sem depender de correr tudo manualmente
+- [ ] **Robustez de autenticação** — refresh token / renovação do JWT (hoje expira sem renovação); avaliar 2FA opcional para admin
 
 ---
 
 ## 🔵 Backlog
 
-_Bom ter no futuro; implementar quando a base estiver estável._
+_Bom ter no futuro; implementar quando a base estiver estável. Estes precisam de conta(s) externa(s)._
 
-- [ ] **Pagamento real** — integrar gateway de pagamento (Stripe para cartão; Multibanco/MB Way via SIBS ou suporte Stripe para o mercado português)
+- [ ] **Pagamento real** — integrar gateway de pagamento (Stripe para cartão; Multibanco/MB Way via SIBS ou suporte Stripe para o mercado português). Lacuna mais crítica: hoje o `Payment` fica sempre `PENDING`, não há nada a confirmá-lo
+- [ ] **Entregas — Nível 3** — `CttShippingProvider` / `UberDirectShippingProvider` reais, a chamar as APIs verdadeiras (API keys, webhooks de atualização de estado)
+- [ ] **Marketing — Nível 3** — SMTP real (Resend/SendGrid) a substituir o `LoggingEmailService`; Google Analytics/Meta Pixel; SMS/WhatsApp para notificações
 
 ---
 

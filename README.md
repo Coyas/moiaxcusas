@@ -135,6 +135,7 @@ O esquema é gerido exclusivamente pelo Flyway. Os ficheiros estão em `back-moi
 |--------|-----------------------|-----------------------------------------------|
 | V1     | `V1__initial_schema.sql` | Criação das 9 tabelas                      |
 | V2     | `V2__seed_data.sql`   | Utilizadores, categorias e produtos de teste  |
+| V3     | `V3__seed_images.sql` | Imagens de seed associadas aos produtos       |
 
 Para reiniciar a base de dados a partir do zero:
 
@@ -156,3 +157,11 @@ moiaxcusas/
 ## Entidades da base de dados
 
 `users` · `addresses` · `categories` · `products` · `product_images` · `orders` · `order_items` · `payments` · `reviews`
+
+## Documentação
+
+| Ficheiro | Conteúdo |
+|---|---|
+| [`dev-notes.md`](./dev-notes.md) | Notas de desenvolvimento: arranque, variáveis de ambiente, autenticação, problemas conhecidos |
+| [`TASKS.md`](./TASKS.md) | Quadro de tarefas (Kanban): o que falta antes de ir para produção |
+| [`ecommerceStore.md`](./ecommerceStore.md) | Proposta de arquitetura e plano de implementação em produção (Vercel + AWS) — documento de apresentação a cliente |
