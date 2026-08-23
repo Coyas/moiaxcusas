@@ -103,14 +103,29 @@ class OrderServiceTest {
     }
 
     @Test
-    void updateStatusToShippedDoesNotGenerateInvoice() {
+    void updateStatusToShippedAlsoGeneratesInvoice() {
+        // generateForOrder is idempotent, so it's safe (and necessary) to call it again here too:
+        // an admin may skip CONFIRMED and jump straight from PENDING to SHIPPED.
         UUID orderId = UUID.randomUUID();
-        Order order = Order.builder().id(orderId).status(OrderStatus.CONFIRMED).total(BigDecimal.TEN).build();
+        Order order = Order.builder().id(orderId).status(OrderStatus.PENDING).total(BigDecimal.TEN).build();
 
         when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
         when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
 
         orderService.updateStatus(orderId, "SHIPPED");
+
+        verify(invoiceService).generateForOrder(orderId);
+    }
+
+    @Test
+    void updateStatusToCancelledDoesNotGenerateInvoice() {
+        UUID orderId = UUID.randomUUID();
+        Order order = Order.builder().id(orderId).status(OrderStatus.PENDING).total(BigDecimal.TEN).build();
+
+        when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
+        when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        orderService.updateStatus(orderId, "CANCELLED");
 
         verify(invoiceService, never()).generateForOrder(any());
     }

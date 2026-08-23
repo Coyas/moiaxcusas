@@ -132,7 +132,10 @@ public class OrderService {
         order.setStatus(newStatus);
         Order saved = orderRepository.save(order);
         recordStatusChange(saved, newStatus);
-        if (newStatus == OrderStatus.CONFIRMED) {
+        // generateForOrder is idempotent (getOrCreateInvoice), so it's safe to call on every
+        // status at or past CONFIRMED — this covers an admin skipping straight to SHIPPED/DELIVERED
+        // without ever setting CONFIRMED, which previously left the order with no invoice at all.
+        if (newStatus == OrderStatus.CONFIRMED || newStatus == OrderStatus.SHIPPED || newStatus == OrderStatus.DELIVERED) {
             invoiceService.generateForOrder(saved.getId());
         }
         orderNotificationService.statusChanged(saved, newStatus);
